@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NourishMe – Your Personal Diet Planner{% endblock %}
+
+{% block extra_css %}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .hero {
+    min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+    padding-top: 70px; background: var(--warm-white); position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(82,183,136,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 6% 5% 6% 8%; animation: fadeUp 0.9s ease both;
+  }
+  .hero-tag {
+    display: inline-block; background: rgba(82,183,136,0.15); color: var(--green-mid);
+    font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 50px; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 4.5vw, 4.2rem);
+    line-height: 1.15; color: var(--green-dark); margin-bottom: 1.5rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--green-light); }
+  .hero p { font-size: 1.05rem; color: var(--text-muted); line-height: 1.75; max-width: 460px; margin-bottom: 2.5rem; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-block; background: var(--green-dark); color: white; text-decoration: none;
+    padding: 14px 30px; border-radius: 50px; font-size: 0.95rem; font-weight: 500;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .btn-primary:hover { background: var(--green-mid); transform: translateY(-2px); }
+  .btn-secondary {
+    display: inline-block; border: 2px solid var(--green-dark); color: var(--green-dark);
+    text-decoration: none; padding: 14px 30px; border-radius: 50px; font-size: 0.95rem;
+    font-weight: 500; transition: background 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { background: var(--green-dark); color: white; }
+  .hero-right {
+    display: flex; align-items: center; justify-content: center; padding: 4%;
+    animation: fadeUp 0.9s 0.2s ease both; position: relative;
+  }
+  .hero-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; max-width: 420px; }
+  .food-card {
+    background: white; border-radius: 20px; padding: 1.5rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.07); transition: transform 0.25s;
+  }
+  .food-card:hover { transform: translateY(-5px); }
+  .food-card.tall { grid-row: span 2; }
+  .food-icon { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+  .food-card h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--green-dark); margin-bottom: 0.4rem; }
+  .food-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+  .food-cal {
+    display: inline-block; margin-top: 0.8rem; background: rgba(82,183,136,0.12);
+    color: var(--green-mid); font-size: 0.78rem; font-weight: 500; padding: 3px 10px; border-radius: 50px;
+  }
+  .food-card.accent-card { background: var(--green-dark); color: white; }
+  .food-card.accent-card h3 { color: white; }
+  .food-card.accent-card p { color: rgba(255,255,255,0.65); }
+  .food-card.accent-card .food-cal { background: rgba(255,255,255,0.15); color: white; }
+  .section { padding: 6rem 8%; }
+  .section-label { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-light); margin-bottom: 0.8rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3vw, 2.8rem); color: var(--green-dark); line-height: 1.25; margin-bottom: 1rem; }
+  .section-subtitle { color: var(--text-muted); font-size: 1rem; line-height: 1.7; max-width: 520px; margin-bottom: 3rem; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .feature-card {
+    background: white; border-radius: 20px; padding: 2rem;
+    border: 1px solid rgba(26,58,42,0.07); transition: box-shadow 0.25s, transform 0.25s;
+  }
+  .feature-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.08); transform: translateY(-3px); }
+  .feature-icon {
+    width: 52px; height: 52px; background: rgba(82,183,136,0.12); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.2rem;
+  }
+  .feature-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--green-dark); margin-bottom: 0.6rem; }
+  .feature-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+  .feature-link { display: inline-block; margin-top: 1rem; color: var(--green-mid); font-size: 0.85rem; font-weight: 500; text-decoration: none; }
+  .feature-link:hover { color: var(--green-dark); }
+  .how-section { background: var(--green-dark); color: white; padding: 6rem 8%; }
+  .how-section .section-label { color: var(--green-light); }
+  .how-section .section-title { color: white; }
+  .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 3rem; }
+  .step-num { font-family: 'Playfair Display', serif; font-size: 3.5rem; color: rgba(82,183,136,0.25); line-height: 1; margin-bottom: 1rem; }
+  .step h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; color: white; }
+  .step p { font-size: 0.85rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
+  .tips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .tip-card {
+    border-radius: 20px; overflow: hidden; background: white;
+    border: 1px solid rgba(26,58,42,0.07); transition: transform 0.25s;
+    text-decoration: none; display: block; cursor: pointer;
+  }
+  .tip-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+  .tip-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+  .tip-img.g1 { background: linear-gradient(135deg, #d8f3dc, #b7e4c7); }
+  .tip-img.g2 { background: linear-gradient(135deg, #fff3cd, #ffd77a); }
+  .tip-img.g3 { background: linear-gradient(135deg, #f8d7da, #f4a5ab); }
+  .tip-body { padding: 1.5rem; }
+  .tip-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green-mid); font-weight: 500; margin-bottom: 0.5rem; display: block; }
+  .tip-body h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--green-dark); margin-bottom: 0.5rem; }
+  .tip-body p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+  .cta-section { background: linear-gradient(135deg, var(--green-mid), var(--green-dark)); padding: 5rem 8%; text-align: center; color: white; }
+  .cta-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.8rem); margin-bottom: 1rem; }
+  .cta-section p { font-size: 1rem; opacity: 0.75; margin-bottom: 2rem; }
+  .btn-light { display: inline-block; background: white; color: var(--green-dark); padding: 14px 36px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: transform 0.2s; }
+  .btn-light:hover { transform: translateY(-2px); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .features-grid, .tips-grid { grid-template-columns: 1fr 1fr; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .features-grid, .tips-grid, .steps-grid { grid-template-columns: 1fr; }
+    .section { padding: 4rem 5%; }
+  }
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-tag">🌿 Your Personal Wellness Guide</span>
+    <h1>Eat Well,<br/><em>Live Better</em><br/>Every Day</h1>
+    <p>NourishMe helps you plan balanced meals, calculate your calories, and discover healthy eating tips — all in one easy-to-use planner.</p>
+    <div class="hero-btns">
+      <a href="{% url 'meal_planner' %}" class="btn-primary">Start Meal Planning →</a>
+      <a href="{% url 'calorie_calculator' %}" class="btn-secondary">Calculate Calories</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card-grid">
+      <div class="food-card tall accent-card">
+        <span class="food-icon">🥑</span>
+        <h3>Today's Top Pick</h3>
+        <p>Avocado & Quinoa Power Bowl</p>
+        <span class="food-cal">420 kcal</span>
+      </div>
+      <div class="food-card">
+        <span class="food-icon">🍓</span>
+        <h3>Breakfast</h3>
+        <p>Berry Smoothie Bowl</p>
+        <span class="food-cal">280 kcal</span>
+      </div>
+      <div class="food-card">
+        <span class="food-icon">🥗</span>
+        <h3>Lunch</h3>
+        <p>Greek Salad & Grilled Chicken</p>
+        <span class="food-cal">380 kcal</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="section-label">What We Offer</p>
+  <h2 class="section-title">Everything you need<br/>for a healthier life</h2>
+  <p class="section-subtitle">From personalized meal plans to calorie tracking, NourishMe gives you all the tools to reach your health goals.</p>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feature-icon">🗓️</div><h3>7-Day Meal Planner</h3><p>Plan your entire week's meals in minutes. Choose from curated diet plans or build your own custom schedule.</p><a href="{% url 'meal_planner' %}" class="feature-link">Explore Planner →</a></div>
+    <div class="feature-card"><div class="feature-icon">🔥</div><h3>Calorie Calculator</h3><p>Calculate your daily caloric needs based on your age, weight, height, and activity level with precision.</p><a href="{% url 'calorie_calculator' %}" class="feature-link">Calculate Now →</a></div>
+    <div class="feature-card"><div class="feature-icon">📚</div><h3>Diet Tips & Guides</h3><p>Expert-backed articles on nutrition, healthy eating habits, and practical lifestyle tips for every goal.</p><a href="{% url 'diet_tips' %}" class="feature-link">Read Tips →</a></div>
+    <div class="feature-card"><div class="feature-icon">⚖️</div><h3>BMI Tracker</h3><p>Monitor your Body Mass Index and get personalized recommendations based on your health metrics.</p><a href="{% url 'calorie_calculator' %}" class="feature-link">Check BMI →</a></div>
+    <div class="feature-card"><div class="feature-icon">🥦</div><h3>Nutrition Breakdown</h3><p>Understand the macros and micronutrients in every meal to make better food choices every day.</p><a href="{% url 'meal_planner' %}" class="feature-link">View Nutrition →</a></div>
+    <div class="feature-card"><div class="feature-icon">💬</div><h3>Ask a Question</h3><p>Have questions about your diet? Reach out through our contact page and get guidance tailored to you.</p><a href="{% url 'contact' %}" class="feature-link">Get in Touch →</a></div>
+  </div>
+</section>
+
+<section class="how-section">
+  <p class="section-label">How It Works</p>
+  <h2 class="section-title">Simple steps to a<br/>healthier you</h2>
+  <div class="steps-grid">
+    <div class="step"><div class="step-num">01</div><h3>Set Your Goal</h3><p>Choose whether you want to lose weight, gain muscle, or simply eat healthier.</p></div>
+    <div class="step"><div class="step-num">02</div><h3>Calculate Needs</h3><p>Use our calorie calculator to find your daily energy requirements.</p></div>
+    <div class="step"><div class="step-num">03</div><h3>Plan Your Meals</h3><p>Select a 7-day meal plan or customize one based on your preferences.</p></div>
+    <div class="step"><div class="step-num">04</div><h3>Track & Improve</h3><p>Follow the plan, read our tips, and adjust as you progress toward your goals.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="section-label">From the Blog</p>
+  <h2 class="section-title">Latest Diet Tips</h2>
+  <p class="section-subtitle">Stay informed with our expert nutrition guides and healthy eating advice.</p>
+  <div class="tips-grid">
+    {% for tip in latest_tips %}
+    <a href="{% url 'tip_detail' tip.id %}" class="tip-card">
+      <div class="tip-img {% if forloop.counter == 1 %}g1{% elif forloop.counter == 2 %}g2{% else %}g3{% endif %}">
+        {% if forloop.counter == 1 %}🥦{% elif forloop.counter == 2 %}💧{% else %}🍽️{% endif %}
+      </div>
+      <div class="tip-body">
+        <span class="tip-tag">Tip #{{ forloop.counter }}</span>
+        <h3>{{ tip.title }}</h3>
+        <p>{{ tip.description|truncatewords:18 }}</p>
+      </div>
+    </a>
+    {% empty %}
+    <a href="{% url 'diet_tips' %}" class="tip-card">
+      <div class="tip-img g1">🥦</div>
+      <div class="tip-body">
+        <span class="tip-tag">Nutrition</span>
+        <h3>The Power of Green Vegetables</h3>
+        <p>Discover why leafy greens are the cornerstone of any balanced diet.</p>
+      </div>
+    </a>
+    <a href="{% url 'diet_tips' %}" class="tip-card">
+      <div class="tip-img g2">💧</div>
+      <div class="tip-body">
+        <span class="tip-tag">Hydration</span>
+        <h3>Why Drinking More Water Changes Everything</h3>
+        <p>Hydration affects energy, metabolism, and hunger levels throughout the day.</p>
+      </div>
+    </a>
+    <a href="{% url 'diet_tips' %}" class="tip-card">
+      <div class="tip-img g3">🍽️</div>
+      <div class="tip-body">
+        <span class="tip-tag">Lifestyle</span>
+        <h3>Mindful Eating: Slow Down & Enjoy Every Bite</h3>
+        <p>Mindful eating can reduce overeating and improve your digestion.</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div style="margin-top:2rem; text-align:center;">
+    <a href="{% url 'diet_tips' %}" class="btn-primary">Read All Tips →</a>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Ready to transform your diet?</h2>
+  <p>Start your personalized meal plan today — it's free and takes just 2 minutes.</p>
+  <a href="{% url 'meal_planner' %}" class="btn-light">Get Started Now</a>
+</section>
+{% endblock %}

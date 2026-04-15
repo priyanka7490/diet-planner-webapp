@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %}Contact – NourishMe{% endblock %}
+
+{% block extra_css %}
+  .page-header { background:linear-gradient(135deg, var(--green-dark), var(--green-mid)); color:white; padding:120px 8% 60px; text-align:center; }
+  .page-header p { font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--green-light); margin-bottom:0.8rem; }
+  .page-header h1 { font-family:'Playfair Display',serif; font-size:clamp(2.2rem,4vw,3.2rem); margin-bottom:1rem; }
+  .page-header .sub { color:rgba(255,255,255,0.65); font-size:1rem; line-height:1.7; max-width:540px; margin:0 auto; }
+  .contact-section { padding:4rem 8%; display:flex; justify-content:center; }
+  .info-cards { display:none; }
+  .contact-info { display:none; }
+
+  .info-card {
+    display:flex; align-items:flex-start; gap:1rem;
+    background:white; border-radius:16px; padding:1.3rem 1.5rem;
+    border:1px solid rgba(26,58,42,0.07);
+    text-decoration:none; color:inherit;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  a.info-card:hover {
+    transform:translateY(-3px);
+    box-shadow:0 8px 24px rgba(26,58,42,0.10);
+    border-color:rgba(82,183,136,0.3);
+  }
+
+  .info-icon { width:44px; height:44px; background:rgba(82,183,136,0.12); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+  .info-text h4 { font-size:0.88rem; font-weight:600; color:var(--green-dark); margin-bottom:0.3rem; }
+  .info-text p { font-size:0.84rem; color:var(--text-muted); line-height:1.5; }
+  .info-link-hint { font-size:0.7rem; color:var(--green-mid); font-weight:600; letter-spacing:0.06em; margin-top:0.3rem; display:block; }
+
+  .social-links { margin-top:2rem; }
+  .social-links h4 { font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem; text-transform:uppercase; letter-spacing:0.1em; }
+  .social-row { display:flex; gap:0.8rem; }
+  .social-btn {
+    width:44px; height:44px; background:white; border-radius:12px;
+    border:1px solid rgba(26,58,42,0.1);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; text-decoration:none;
+    transition:background 0.2s, transform 0.2s, border-color 0.2s;
+    cursor:pointer;
+  }
+  .social-btn:hover { background:var(--green-dark); transform:translateY(-3px); border-color:var(--green-dark); }
+
+  .contact-form-card { background:white; border-radius:24px; padding:2.5rem; border:1px solid rgba(26,58,42,0.08); box-shadow:0 8px 40px rgba(0,0,0,0.06); width:100%; max-width:680px; }
+  .contact-form-card h2 { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--green-dark); margin-bottom:0.4rem; }
+  .contact-form-card .subtitle { color:var(--text-muted); font-size:0.88rem; margin-bottom:2rem; }
+  .form-group { margin-bottom:1.3rem; }
+  .form-group label { display:block; font-size:0.84rem; font-weight:500; color:var(--green-dark); margin-bottom:0.45rem; }
+  .form-group input, .form-group select, .form-group textarea { width:100%; padding:12px 16px; border:2px solid rgba(26,58,42,0.12); border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.95rem; color:var(--text-dark); background:var(--warm-white); transition:border-color 0.2s; outline:none; resize:vertical; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--green-light); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .topic-pills { display:flex; flex-wrap:wrap; gap:0.6rem; }
+  .topic-pill { padding:7px 16px; border-radius:50px; border:2px solid rgba(26,58,42,0.12); background:transparent; color:var(--text-muted); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.8rem; transition:all 0.2s; }
+  .topic-pill.selected { background:var(--green-dark); color:white; border-color:var(--green-dark); }
+  .submit-btn { width:100%; padding:15px; background:var(--green-dark); color:white; border:none; border-radius:50px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:500; cursor:pointer; margin-top:0.5rem; transition:background 0.2s, transform 0.2s; }
+  .submit-btn:hover { background:var(--green-mid); transform:translateY(-2px); }
+  .success-msg { display:none; text-align:center; padding:2rem; }
+  .success-msg .checkmark { font-size:3.5rem; margin-bottom:1rem; display:block; }
+  .success-msg h3 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--green-dark); margin-bottom:0.5rem; }
+  .success-msg p { color:var(--text-muted); font-size:0.9rem; }
+  .faq-section { background:var(--cream); padding:4rem 8%; }
+  .faq-section h2 { font-family:'Playfair Display',serif; font-size:2rem; color:var(--green-dark); margin-bottom:0.5rem; }
+  .faq-section .sub { color:var(--text-muted); margin-bottom:2.5rem; }
+  .faq-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; max-width:900px; }
+  .faq-card { background:white; border-radius:16px; padding:1.5rem; border:1px solid rgba(26,58,42,0.07); }
+  .faq-card h4 { font-size:0.95rem; font-weight:600; color:var(--green-dark); margin-bottom:0.6rem; }
+  .faq-card p { font-size:0.84rem; color:var(--text-muted); line-height:1.65; }
+  @media(max-width:900px) { .contact-section { grid-template-columns:1fr; } .faq-grid { grid-template-columns:1fr; } }
+  @media(max-width:600px) { .form-row { grid-template-columns:1fr; } }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <p>💬 Get in Touch</p>
+  <h1>Contact Us</h1>
+  <p class="sub">Have a question about your diet, the meal plans, or anything nutrition-related? We'd love to hear from you.</p>
+</div>
+
+<section class="contact-section">
+  <div class="contact-info">
+    <h2>Let's talk about your health goals</h2>
+    <p>Whether you have a question about nutrition, need help with a meal plan, or just want to share your progress — we're here for you.</p>
+
+    <div class="info-cards">
+
+      <!-- SEND A MESSAGE -->
+      <div class="info-card">
+        <div class="info-icon">💬</div>
+        <div class="info-text">
+          <h4>Send a Message</h4>
+          <p>Use the form on this page to reach us. We read every message!</p>
+        </div>
+      </div>
+
+      <!-- RESPONSE TIME -->
+      <div class="info-card">
+        <div class="info-icon">⏰</div>
+        <div class="info-text">
+          <h4>Response Time</h4>
+          <p>Diet queries: within 24 hrs<br/>General questions: same day</p>
+        </div>
+      </div>
+
+      <!-- ABOUT THE PROJECT -->
+      <div class="info-card">
+        <div class="info-icon">🌿</div>
+        <div class="info-text">
+          <h4>About NourishMe</h4>
+          <p>A personal project built to help you eat better and live healthier — one meal at a time.</p>
+        </div>
+      </div>
+
+      <!-- FAQ HINT -->
+      <div class="info-card">
+        <div class="info-icon">❓</div>
+        <div class="info-text">
+          <h4>Check the FAQs</h4>
+          <p>Many common questions are answered in the FAQ section below!</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SOCIAL LINKS — replace # with your real URLs if you have them -->
+    <div class="social-links">
+      <h4>Follow Us</h4>
+      <div class="social-row">
+        <a href="https://www.instagram.com" target="_blank" class="social-btn" title="Instagram">📸</a>
+        <a href="https://www.facebook.com"  target="_blank" class="social-btn" title="Facebook">📘</a>
+        <a href="https://www.youtube.com"   target="_blank" class="social-btn" title="YouTube">▶️</a>
+        <a href="https://www.twitter.com"   target="_blank" class="social-btn" title="Twitter / X">🐦</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT FORM -->
+  <div class="contact-form-card">
+    <div id="form-container">
+      <h2>Send a Message</h2>
+      <p class="subtitle">Fill out the form and our nutrition team will get back to you.</p>
+      <div class="form-row">
+        <div class="form-group"><label for="fname">First Name</label><input type="text" id="fname" placeholder="Your first name"/></div>
+        <div class="form-group"><label for="lname">Last Name</label><input type="text" id="lname" placeholder="Your last name"/></div>
+      </div>
+      <div class="form-group"><label for="cemail">Email Address</label><input type="email" id="cemail" placeholder="you@example.com"/></div>
+      <div class="form-group"><label for="phone">Phone Number (optional)</label><input type="tel" id="phone" placeholder="+91 00000 00000"/></div>
+      <div class="form-group">
+        <label>What's your question about?</label>
+        <div class="topic-pills">
+          <button class="topic-pill selected" onclick="togglePill(this)">🍽️ Meal Plans</button>
+          <button class="topic-pill" onclick="togglePill(this)">🔥 Calorie Goals</button>
+          <button class="topic-pill" onclick="togglePill(this)">⚖️ Weight Loss</button>
+          <button class="topic-pill" onclick="togglePill(this)">💪 Muscle Gain</button>
+          <button class="topic-pill" onclick="togglePill(this)">🩺 Medical Diet</button>
+          <button class="topic-pill" onclick="togglePill(this)">❓ Other</button>
+        </div>
+      </div>
+      <div class="form-group"><label for="message">Your Message</label><textarea id="message" rows="5" placeholder="Tell us about your health goals..."></textarea></div>
+      <div class="form-group"><label for="hear">How did you hear about us?</label>
+        <select id="hear">
+          <option value="">Select an option</option>
+          <option>Search Engine</option>
+          <option>Social Media</option>
+          <option>Friend / Family</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <button class="submit-btn" onclick="submitForm()">🌿 Send Message</button>
+    </div>
+    <div class="success-msg" id="success-msg">
+      <span class="checkmark">✅</span>
+      <h3>Message Received!</h3>
+      <p>Thank you for reaching out. Our nutrition team will get back to you within 24 hours. Keep eating well! 🌿</p>
+    </div>
+  </div>
+</section>
+
+<section class="faq-section">
+  <h2>Frequently Asked Questions</h2>
+  <p class="sub">Quick answers to common nutrition questions</p>
+  <div class="faq-grid">
+    <div class="faq-card"><h4>How many calories should I eat per day?</h4><p>It depends on your age, weight, height, and activity level. Use our <a href="{% url 'calorie_calculator' %}" style="color:var(--green-mid);">Calorie Calculator</a> to find your target.</p></div>
+    <div class="faq-card"><h4>Can I customize the meal plans?</h4><p>Yes! Our meal planner includes 5 different diet plans. You can mix and match meals based on your preferences.</p></div>
+    <div class="faq-card"><h4>How long before I see results?</h4><p>Most people notice energy improvements within 1–2 weeks. Weight changes typically become visible in 3–4 weeks.</p></div>
+    <div class="faq-card"><h4>Is this suitable for people with health conditions?</h4><p>Our plans are for generally healthy individuals. Please consult a doctor before making significant dietary changes.</p></div>
+  </div>
+</section>
+
+<script>
+  function togglePill(btn) { btn.classList.toggle('selected'); }
+  function submitForm() {
+    const name    = document.getElementById('fname').value.trim();
+    const email   = document.getElementById('cemail').value.trim();
+    const message = document.getElementById('message').value.trim();
+    if (!name || !email || !message) { alert('Please fill in your name, email, and message.'); return; }
+    document.getElementById('form-container').style.display = 'none';
+    document.getElementById('success-msg').style.display    = 'block';
+  }
+</script>
+{% endblock %}

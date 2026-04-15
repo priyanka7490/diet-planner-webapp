@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Diet Tips – NourishMe{% endblock %}
+
+{% block extra_css %}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --ink:     #1a3a2a;
+  --mid:     #2d6a4f;
+  --sage:    #52b788;
+  --sage-lt: #b7e4c7;
+  --cream:   #faf8f3;
+  --cream-dk:#f0ece3;
+  --muted:   #7a8c80;
+  --white:   #ffffff;
+}
+
+/* ── Hero ── */
+.dt-hero {
+  background: var(--ink);
+  padding: 110px 8% 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.dt-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(82,183,136,0.18) 0%, transparent 65%);
+  pointer-events: none;
+}
+.dt-hero::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 55px;
+  background: var(--cream);
+  clip-path: ellipse(55% 100% at 50% 100%);
+}
+.dt-eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .72rem; font-weight: 500;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: 1.2rem;
+  position: relative; z-index: 1;
+}
+.dt-hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.6rem, 5vw, 4rem);
+  font-weight: 400; color: white;
+  line-height: 1.2; margin-bottom: 1rem;
+  position: relative; z-index: 1;
+}
+.dt-hero h1 em { font-style: italic; color: var(--sage-lt); }
+.dt-hero p {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem; font-weight: 300;
+  color: rgba(255,255,255,.5);
+  max-width: 480px; margin: 0 auto;
+  line-height: 1.8; position: relative; z-index: 1;
+}
+
+/* ── Stats strip ── */
+.dt-stats {
+  display: flex; justify-content: center;
+  background: white;
+  border-bottom: 1px solid rgba(26,58,42,.07);
+  padding: 1.8rem 8%;
+  gap: 0;
+}
+.ds {
+  flex: 1; text-align: center; max-width: 200px;
+  padding: 0 2rem;
+  border-right: 1px solid rgba(26,58,42,.08);
+}
+.ds:last-child { border-right: none; }
+.ds-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem; font-weight: 400;
+  color: var(--ink); display: block; line-height: 1;
+}
+.ds-lbl {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .65rem; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); margin-top: .4rem; display: block;
+}
+
+/* ── Body layout ── */
+.dt-body {
+  background: var(--cream);
+  padding: 4rem 8% 5rem;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 3rem;
+  align-items: start;
+}
+
+/* ── Section heading ── */
+.sec-head { margin-bottom: 2rem; }
+.sec-tag {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .65rem; font-weight: 500;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: .6rem; display: block;
+}
+.sec-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.9rem; font-weight: 400;
+  color: var(--ink); line-height: 1.25;
+}
+
+/* ── Tip cards (main) ── */
+.tip-list { display: flex; flex-direction: column; gap: 1rem; }
+
+.tip-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid rgba(26,58,42,.07);
+  box-shadow: 0 2px 14px rgba(26,58,42,.04);
+  overflow: hidden;
+  transition: box-shadow .25s;
+}
+.tip-card:hover { box-shadow: 0 6px 28px rgba(26,58,42,.09); }
+
+.tip-trigger {
+  display: flex; align-items: center; gap: 1.1rem;
+  padding: 1.3rem 1.5rem; cursor: pointer;
+  transition: background .15s;
+}
+.tip-trigger:hover { background: rgba(82,183,136,.06); }
+.tip-preview {
+  margin: 0 1.5rem 1.2rem 5.1rem;
+  padding-top: .9rem;
+  border-top: 1px solid rgba(26,58,42,.07);
+}
+.tip-preview p { font-family: 'DM Sans', sans-serif; font-size: .88rem; color: #666; line-height: 1.7; font-weight: 300; margin-bottom: .6rem; }
+.read-more { font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 500; color: var(--sage); text-decoration: none; }
+.read-more:hover { color: var(--ink); }
+
+.tip-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink); color: white; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: .95rem; font-weight: 400;
+}
+.tip-card.open .tip-num { background: var(--sage); }
+
+.tip-icon {
+  font-size: 1.3rem; flex-shrink: 0; width: 28px; text-align: center;
+}
+
+.tip-label {
+  flex: 1;
+}
+.tip-cat {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .62rem; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: .15rem; display: block;
+}
+.tip-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; font-weight: 400; color: var(--ink);
+}
+
+.tip-chevron {
+  color: var(--muted); transition: transform .3s, color .3s; font-size: .8rem;
+}
+.tip-card.open .tip-chevron { transform: rotate(180deg); color: var(--sage); }
+
+.tip-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height .35s ease, padding .35s ease;
+  padding: 0 1.5rem 0 5.1rem;
+}
+.tip-card.open .tip-body {
+  max-height: 400px;
+  padding: 0 1.5rem 1.4rem 5.1rem;
+}
+.tip-body p {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem; font-weight: 300;
+  color: #555; line-height: 1.8;
+  border-top: 1px solid rgba(26,58,42,.07);
+  padding-top: 1rem;
+}
+.tip-body .tip-tag-pill {
+  display: inline-block; margin-top: .8rem;
+  background: rgba(82,183,136,.1);
+  color: var(--mid); border-radius: 50px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .72rem; font-weight: 500;
+  padding: 3px 12px;
+}
+
+/* ── Sidebar ── */
+.dt-sidebar { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.sidebar-card {
+  background: white; border-radius: 16px; padding: 1.6rem;
+  border: 1px solid rgba(26,58,42,.07);
+  box-shadow: 0 2px 14px rgba(26,58,42,.04);
+}
+.sb-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; font-weight: 400; color: var(--ink);
+  margin-bottom: 1rem; padding-bottom: .8rem;
+  border-bottom: 1px solid rgba(26,58,42,.07);
+  display: flex; align-items: center; gap: .5rem;
+}
+
+/* Quick facts */
+.fact-list { display: flex; flex-direction: column; gap: .75rem; }
+.fact-item {
+  display: flex; align-items: flex-start; gap: .75rem;
+  font-family: 'DM Sans', sans-serif; font-size: .83rem;
+  color: #555; line-height: 1.55; font-weight: 300;
+}
+.fact-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sage); flex-shrink: 0; margin-top: .4rem;
+}
+
+/* Macro ring card */
+.macro-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: .7rem;
+}
+.macro-item {
+  background: var(--cream); border-radius: 10px;
+  padding: .8rem; text-align: center;
+}
+.macro-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; color: var(--ink); display: block; line-height: 1;
+}
+.macro-lbl {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .62rem; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin-top: .3rem; display: block;
+}
+
+/* CTA card */
+.cta-card {
+  background: var(--ink); border-radius: 16px; padding: 1.8rem;
+  text-align: center;
+}
+.cta-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; font-weight: 400; color: white; margin-bottom: .5rem;
+}
+.cta-card p {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .82rem; font-weight: 300;
+  color: rgba(255,255,255,.5); line-height: 1.7; margin-bottom: 1.2rem;
+}
+.cta-btn {
+  display: block; background: var(--sage); color: white;
+  text-decoration: none; padding: 11px 20px; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 500;
+  transition: background .2s, transform .2s; margin-bottom: .6rem;
+}
+.cta-btn:hover { background: #3da06a; transform: translateY(-1px); }
+.cta-btn.ghost {
+  background: transparent; border: 1.5px solid rgba(255,255,255,.2);
+  color: rgba(255,255,255,.7);
+}
+.cta-btn.ghost:hover { border-color: white; color: white; }
+
+/* ── Bottom CTA strip ── */
+.dt-cta {
+  background: linear-gradient(135deg, var(--sage), var(--ink));
+  padding: 4rem 8%; text-align: center; color: white;
+}
+.dt-cta h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 400;
+  margin-bottom: .8rem;
+}
+.dt-cta p {
+  font-family: 'DM Sans', sans-serif; font-size: .95rem;
+  font-weight: 300; opacity: .65; margin-bottom: 2rem;
+}
+.dt-cta-btn {
+  display: inline-block; background: white; color: var(--ink);
+  text-decoration: none; padding: 13px 36px; border-radius: 50px;
+  font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 600;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 6px 24px rgba(0,0,0,.15);
+}
+.dt-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,0,0,.2); }
+
+@media(max-width:900px) {
+  .dt-body { grid-template-columns: 1fr; }
+  .dt-stats { flex-wrap: wrap; }
+  .ds { border-right: none; border-bottom: 1px solid rgba(26,58,42,.08); padding-bottom: 1rem; }
+  .ds:last-child { border-bottom: none; }
+}
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="dt-hero">
+  <div class="dt-eyebrow">📚 Expert Nutrition Guides</div>
+  <h1>Diet Tips &amp;<br><em>Healthy Habits</em></h1>
+  <p>Evidence-based advice on nutrition, healthy eating, and building sustainable lifestyle habits.</p>
+</div>
+
+<!-- Stats strip -->
+<div class="dt-stats">
+  <div class="ds"><span class="ds-val">{{ tips|length }}</span><span class="ds-lbl">Expert Tips</span></div>
+  <div class="ds"><span class="ds-val">5</span><span class="ds-lbl">Categories</span></div>
+  <div class="ds"><span class="ds-val">100%</span><span class="ds-lbl">Evidence Based</span></div>
+  <div class="ds"><span class="ds-val">Free</span><span class="ds-lbl">Always</span></div>
+</div>
+
+<!-- Body -->
+<div class="dt-body">
+
+  <!-- Main tips list -->
+  <div>
+    <div class="sec-head">
+      <span class="sec-tag">Nutrition Knowledge</span>
+      <h2>Tips to fuel your body right</h2>
+    </div>
+
+    <div class="tip-list">
+      {% for tip in tips %}
+      <div class="tip-card">
+        <a href="{% url 'tip_detail' tip.id %}" class="tip-trigger" style="text-decoration:none;">
+          <div class="tip-num">{{ forloop.counter }}</div>
+          <div class="tip-icon">
+            {% if forloop.counter == 1 %}💧
+            {% elif forloop.counter == 2 %}🥩
+            {% elif forloop.counter == 3 %}🌾
+            {% elif forloop.counter == 4 %}🍬
+            {% elif forloop.counter == 5 %}🧘
+            {% elif forloop.counter == 6 %}🌙
+            {% elif forloop.counter == 7 %}🥗
+            {% elif forloop.counter == 8 %}🍳
+            {% elif forloop.counter == 9 %}🥑
+            {% else %}🌿{% endif %}
+          </div>
+          <div class="tip-label">
+            <span class="tip-cat">
+              {% if forloop.counter <= 2 %}Nutrition
+              {% elif forloop.counter <= 4 %}Diet
+              {% elif forloop.counter <= 6 %}Lifestyle
+              {% else %}Wellness{% endif %}
+            </span>
+            <div class="tip-title">{{ tip.title }}</div>
+          </div>
+          <span class="tip-chevron">→</span>
+        </a>
+        <div class="tip-preview">
+          <p>{{ tip.description|truncatewords:20 }}</p>
+          <a href="{% url 'tip_detail' tip.id %}" class="read-more">Read full article →</a>
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center; padding:3rem; color:var(--muted); font-family:'DM Sans',sans-serif;">
+        <div style="font-size:3rem; margin-bottom:1rem;">🌿</div>
+        <h3 style="font-family:'Playfair Display',serif; color:var(--ink); margin-bottom:.5rem;">No tips yet</h3>
+        <p>Add diet tips from the admin panel and they'll appear here.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="dt-sidebar">
+
+    <!-- Quick facts -->
+    <div class="sidebar-card">
+      <div class="sb-title">⚡ Quick Facts</div>
+      <div class="fact-list">
+        <div class="fact-item"><div class="fact-dot"></div>Eat at least 5 servings of fruits & vegetables daily for optimal micronutrient intake.</div>
+        <div class="fact-item"><div class="fact-dot"></div>Drinking water before meals can reduce calorie intake by up to 13%.</div>
+        <div class="fact-item"><div class="fact-dot"></div>Protein keeps you full longest — aim for 25–30g per meal.</div>
+        <div class="fact-item"><div class="fact-dot"></div>Sleep affects hunger hormones — 7–9 hours helps regulate appetite.</div>
+        <div class="fact-item"><div class="fact-dot"></div>Eating slowly allows your brain 20 minutes to register fullness.</div>
+      </div>
+    </div>
+
+    <!-- Balanced plate -->
+    <div class="sidebar-card">
+      <div class="sb-title">🍽️ Balanced Plate</div>
+      <div class="macro-grid">
+        <div class="macro-item"><span class="macro-val" style="color:var(--sage);">50%</span><span class="macro-lbl">Vegetables & Fruits</span></div>
+        <div class="macro-item"><span class="macro-val" style="color:#d4a017;">25%</span><span class="macro-lbl">Whole Grains</span></div>
+        <div class="macro-item"><span class="macro-val" style="color:#c0392b;">25%</span><span class="macro-lbl">Protein</span></div>
+        <div class="macro-item"><span class="macro-val" style="color:#2980b9;">8+</span><span class="macro-lbl">Glasses of Water</span></div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-card">
+      <h3>Ready to plan your meals?</h3>
+      <p>Get a personalised 7-day meal plan built around your goals and calorie needs.</p>
+      <a href="{% url 'meal_planner' %}" class="cta-btn">🗓️ Build My Meal Plan</a>
+      <a href="{% url 'calorie_calculator' %}" class="cta-btn ghost">🔥 Calculate Calories</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- Bottom CTA -->
+<div class="dt-cta">
+  <h2>Start your wellness journey today</h2>
+  <p>Combine these tips with a personalised meal plan for the best results.</p>
+  <a href="{% url 'meal_planner' %}" class="dt-cta-btn">Get My Meal Plan →</a>
+</div>
+
+
+
+{% endblock %}

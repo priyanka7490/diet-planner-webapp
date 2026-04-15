@@ -1,0 +1,771 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Health Tools – NourishMe{% endblock %}
+
+{% block extra_css %}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --ink:     #1a3a2a;
+  --mid:     #2d6a4f;
+  --sage:    #52b788;
+  --sage-lt: #b7e4c7;
+  --cream:   #faf8f3;
+  --sky:     #e8f4fd;
+  --sky-mid: #3b9ede;
+  --muted:   #7a8c80;
+  --warn-bg: #fdf8ee;
+  --warn-bd: #e8d5a0;
+  --warn-tx: #7a5e1a;
+}
+
+/* ── Hero ── */
+.ht-hero {
+  background: var(--ink); padding: 110px 8% 70px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.ht-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(82,183,136,.18) 0%, transparent 65%);
+  pointer-events: none;
+}
+.ht-hero::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 55px; background: var(--cream);
+  clip-path: ellipse(55% 100% at 50% 100%);
+}
+.ht-eyebrow {
+  font-family: 'DM Sans', sans-serif; font-size: .72rem; font-weight: 600;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--sage);
+  margin-bottom: 1rem; display: block; position: relative; z-index: 1;
+}
+.ht-hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.4rem,4vw,3.5rem); font-weight: 400;
+  color: white; line-height: 1.2; margin-bottom: .8rem; position: relative; z-index: 1;
+}
+.ht-hero h1 em { font-style: italic; color: var(--sage-lt); }
+.ht-hero p {
+  font-family: 'DM Sans', sans-serif; font-size: .92rem; font-weight: 300;
+  color: rgba(255,255,255,.5); max-width: 500px; margin: 0 auto;
+  line-height: 1.8; position: relative; z-index: 1;
+}
+
+/* ── Sections ── */
+.module-section { padding: 5rem 8%; background: var(--cream); }
+.module-section.alt { background: white; }
+.sec-eyebrow { font-size: .68rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--sage); margin-bottom: .6rem; display: block; }
+.sec-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem,3vw,2.4rem); font-weight: 400; color: var(--ink); line-height: 1.2; margin-bottom: .6rem; }
+.sec-sub { font-size: .9rem; font-weight: 300; color: var(--muted); line-height: 1.75; max-width: 580px; margin-bottom: 2.5rem; }
+
+/* ══════════════════════════════
+   MODULE 1 — DIET FORM
+══════════════════════════════ */
+.diet-form-card {
+  background: white; border-radius: 20px; padding: 2.2rem;
+  border: 1px solid rgba(26,58,42,.08); box-shadow: 0 4px 24px rgba(26,58,42,.06);
+  margin-bottom: 2rem;
+}
+.diet-form-card h3 {
+  font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--ink);
+  margin-bottom: 1.5rem; padding-bottom: .8rem; border-bottom: 1px solid rgba(26,58,42,.07);
+}
+.form-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.4rem; margin-bottom: 1.4rem; }
+.field-lbl { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); margin-bottom: .5rem; display: block; }
+.field-hint { font-size: .68rem; color: var(--muted); margin-bottom: .6rem; display: block; }
+.opt-group { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opt-btn {
+  padding: 7px 16px; border-radius: 50px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 500;
+  border: 1.5px solid rgba(26,58,42,.15); background: var(--cream); color: var(--muted);
+  transition: all .18s; user-select: none;
+}
+.opt-btn:hover { border-color: var(--sage); color: var(--ink); }
+.opt-btn.active { background: var(--ink); border-color: var(--ink); color: white; }
+.opt-btn.multi.active { background: rgba(82,183,136,.12); border-color: var(--sage); color: var(--mid); }
+.spice-btn {
+  padding: 7px 18px; border-radius: 50px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 500;
+  border: 1.5px solid rgba(26,58,42,.15); background: var(--cream); color: var(--muted);
+  transition: all .18s; user-select: none;
+}
+.spice-btn:hover { border-color: #f59e0b; color: var(--ink); }
+.spice-btn.active { background: #fff3cd; border-color: #f59e0b; color: #7a4f00; }
+.gen-btn {
+  display: flex; align-items: center; gap: .6rem; justify-content: center;
+  width: 100%; padding: 14px; border-radius: 14px;
+  background: var(--ink); color: white; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: .92rem; font-weight: 600;
+  cursor: pointer; transition: background .2s, transform .2s;
+  box-shadow: 0 6px 20px rgba(26,58,42,.2);
+}
+.gen-btn:hover { background: var(--mid); transform: translateY(-2px); }
+
+/* ── Results ── */
+.diet-results { display: none; }
+.diet-results.visible { display: block; animation: fadeUp .4s ease; }
+.result-hero {
+  background: var(--ink); border-radius: 16px; padding: 1.5rem 2rem; margin-bottom: 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.result-hero h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: white; font-weight: 400; }
+.result-tags { display: flex; gap: .5rem; flex-wrap: wrap; }
+.r-tag { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 4px 12px; border-radius: 50px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
+.r-tag.green { background: rgba(82,183,136,.25); color: var(--sage-lt); }
+.allergy-warn {
+  background: var(--warn-bg); border: 1px solid var(--warn-bd); border-radius: 12px;
+  padding: .9rem 1.2rem; margin-bottom: 1.5rem;
+  font-family: 'DM Sans', sans-serif; font-size: .83rem; color: var(--warn-tx); line-height: 1.7;
+}
+
+/* Tabs */
+.plan-tabs { display: flex; border-bottom: 2px solid rgba(26,58,42,.08); margin-bottom: 0; }
+.plan-tab {
+  padding: .8rem 1.5rem; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 500;
+  color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .2s;
+}
+.plan-tab:hover { color: var(--ink); }
+.plan-tab.active { color: var(--mid); border-bottom-color: var(--sage); font-weight: 600; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeUp .3s ease; }
+
+/* Meals grid */
+.meals-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border: 1px solid rgba(26,58,42,.08); border-top: none;
+  border-radius: 0 0 16px 16px; overflow: hidden; margin-bottom: 1.5rem;
+}
+.meal-card { background: white; padding: 1.6rem; border-right: 1px solid rgba(26,58,42,.07); }
+.meal-card:last-child { border-right: none; }
+.meal-time { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.meal-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(82,183,136,.1); display: flex; align-items: center; justify-content: center; font-size: .9rem; }
+.meal-label { font-size: .65rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); }
+.meal-items { margin-bottom: 1.2rem; }
+.meal-item { display: flex; align-items: flex-start; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid rgba(26,58,42,.05); font-size: .84rem; color: var(--ink); line-height: 1.45; }
+.meal-item:last-child { border-bottom: none; }
+.meal-item::before { content: '•'; color: var(--sage); font-weight: 700; flex-shrink: 0; margin-top: .1rem; }
+.meal-kcal { font-size: .7rem; font-weight: 600; color: var(--sage); margin-bottom: .8rem; }
+.recipe-btn {
+  display: flex; align-items: center; gap: .4rem; justify-content: center;
+  background: transparent; border: 1.5px solid rgba(26,58,42,.15); color: var(--mid);
+  border-radius: 8px; padding: 7px 14px;
+  font-family: 'DM Sans', sans-serif; font-size: .78rem; font-weight: 500;
+  cursor: pointer; width: 100%; transition: all .2s;
+}
+.recipe-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+.recipe-btn .arr { transition: transform .2s; }
+.recipe-btn.open .arr { transform: rotate(180deg); }
+.recipe-drawer {
+  max-height: 0; overflow: hidden; transition: max-height .35s ease;
+  background: var(--cream); border-top: 1px solid rgba(26,58,42,.07);
+}
+.recipe-drawer.open { max-height: 700px; padding: 1.2rem 1.6rem 1.4rem; }
+.recipe-drawer h4 { font-family: 'Playfair Display', serif; font-size: .95rem; color: var(--ink); margin-bottom: .7rem; }
+.r-sec { font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); margin: .8rem 0 .4rem; display: block; }
+.recipe-drawer ul, .recipe-drawer ol { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .3rem; }
+.recipe-drawer li { font-size: .82rem; font-weight: 300; color: #555; line-height: 1.6; }
+
+/* Snacks */
+.snacks-intro { font-family: 'DM Sans', sans-serif; font-size: .88rem; color: var(--muted); font-weight: 300; margin: 1.2rem 0; }
+.snacks-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+.snack-card {
+  background: white; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(26,58,42,.07); box-shadow: 0 2px 12px rgba(26,58,42,.05);
+  transition: transform .22s, box-shadow .22s;
+}
+.snack-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(26,58,42,.1); }
+.snack-top {
+  padding: 1.2rem; background: rgba(82,183,136,.06);
+  display: flex; align-items: center; gap: .8rem;
+  border-bottom: 1px solid rgba(26,58,42,.06);
+}
+.snack-emoji { font-size: 1.8rem; }
+.snack-name { font-family: 'Playfair Display', serif; font-size: .95rem; color: var(--ink); }
+.snack-cal { font-size: .7rem; color: var(--sage); font-weight: 600; margin-top: .1rem; }
+.snack-body { padding: 1rem 1.2rem 1.2rem; }
+.snack-desc { font-size: .8rem; font-weight: 300; color: var(--muted); line-height: 1.6; margin-bottom: .8rem; }
+.snack-recipe-btn {
+  display: flex; align-items: center; gap: .3rem; justify-content: center;
+  background: transparent; border: 1.5px solid rgba(26,58,42,.12); color: var(--mid);
+  border-radius: 8px; padding: 6px 12px;
+  font-family: 'DM Sans', sans-serif; font-size: .75rem; font-weight: 500;
+  cursor: pointer; width: 100%; transition: all .2s;
+}
+.snack-recipe-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+.snack-drawer {
+  max-height: 0; overflow: hidden; transition: max-height .35s ease;
+  background: var(--cream); border-top: 1px solid rgba(26,58,42,.07);
+}
+.snack-drawer.open { max-height: 500px; padding: .9rem 1.2rem 1rem; }
+
+.regen-btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: transparent; border: 1.5px solid rgba(26,58,42,.2); color: var(--mid);
+  border-radius: 10px; padding: 9px 20px;
+  font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 500;
+  cursor: pointer; margin-top: 1.5rem; transition: all .2s;
+}
+.regen-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+/* ══════════════════════════════
+   MODULE 2 — WATER TRACKER
+══════════════════════════════ */
+.water-wrap {
+  max-width: 680px; margin: 0 auto; background: white; border-radius: 24px; padding: 2.5rem;
+  border: 1px solid rgba(26,58,42,.07); box-shadow: 0 4px 32px rgba(26,58,42,.07);
+}
+.water-stats { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+.water-count { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 400; color: var(--sky-mid); line-height: 1; }
+.water-count span { font-size: 1.4rem; color: var(--muted); }
+.water-label { font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: .3rem; }
+.water-bar-wrap { background: var(--sky); border-radius: 50px; height: 14px; margin-bottom: 2rem; overflow: hidden; }
+.water-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg,#3b9ede,#52b788); transition: width .5s cubic-bezier(.4,0,.2,1); width: 0%; }
+.glasses-grid { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2rem; justify-content: center; }
+.glass-icon { width: 48px; height: 56px; border-radius: 6px 6px 10px 10px; border: 2px solid #c8e6f7; background: white; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; transition: all .25s; position: relative; overflow: hidden; }
+.glass-icon.filled { border-color: var(--sky-mid); background: linear-gradient(180deg,#e8f4fd 0%,#b3d9f5 100%); animation: fillGlass .3s ease; }
+.water-msg { text-align: center; padding: .8rem 1.2rem; background: var(--sky); border-radius: 10px; font-size: .88rem; color: var(--sky-mid); margin-bottom: 1.8rem; min-height: 44px; display: flex; align-items: center; justify-content: center; transition: all .3s; }
+.water-msg.success { background: rgba(82,183,136,.1); color: var(--mid); font-weight: 500; }
+.water-btns { display: flex; gap: 1rem; justify-content: center; }
+.w-btn { padding: 12px 28px; border-radius: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 600; border: none; transition: all .2s; }
+.w-btn-add { background: var(--sky-mid); color: white; box-shadow: 0 6px 20px rgba(59,158,222,.3); }
+.w-btn-add:hover { background: #2d88c8; transform: translateY(-2px); }
+.w-btn-add:disabled { background: #aaa; box-shadow: none; transform: none; cursor: not-allowed; }
+.w-btn-reset { background: transparent; color: var(--muted); border: 1.5px solid rgba(26,58,42,.15); }
+.w-btn-reset:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+/* ══════════════════════════════
+   MODULE 3 — PREDICTION
+══════════════════════════════ */
+.predict-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+.predict-form { background: white; border-radius: 20px; padding: 2rem; border: 1px solid rgba(26,58,42,.07); box-shadow: 0 2px 20px rgba(26,58,42,.05); }
+.predict-form h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--ink); margin-bottom: 1.5rem; padding-bottom: .8rem; border-bottom: 1px solid rgba(26,58,42,.07); }
+.input-group { margin-bottom: 1.3rem; }
+.input-label { font-size: .72rem; font-weight: 600; letter-spacing: .06em; color: var(--ink); margin-bottom: .4rem; display: block; }
+.input-sub { font-size: .68rem; color: var(--muted); margin-bottom: .5rem; display: block; }
+.pred-input { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1.5px solid rgba(26,58,42,.12); font-family: 'DM Sans', sans-serif; font-size: .88rem; color: var(--ink); background: var(--cream); transition: border-color .2s; }
+.pred-input:focus { outline: none; border-color: var(--mid); box-shadow: 0 0 0 3px rgba(45,106,79,.08); }
+.pred-btn { width: 100%; padding: 13px; border-radius: 12px; background: var(--ink); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 600; cursor: pointer; transition: background .2s, transform .2s; margin-top: .5rem; }
+.pred-btn:hover { background: var(--mid); transform: translateY(-1px); }
+.predict-results { background: white; border-radius: 20px; padding: 2rem; border: 1px solid rgba(26,58,42,.07); display: none; animation: fadeUp .4s ease; }
+.predict-results.visible { display: block; }
+.results-header { background: var(--ink); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.4rem; display: flex; align-items: center; gap: .8rem; }
+.results-header h3 { font-family: 'Playfair Display', serif; font-size: 1rem; color: white; font-weight: 400; }
+.results-badge { font-size: .62rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--sage-lt); background: rgba(82,183,136,.2); padding: 3px 10px; border-radius: 50px; margin-left: auto; }
+.metric-row { display: flex; align-items: center; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid rgba(26,58,42,.06); }
+.metric-row:last-of-type { border-bottom: none; }
+.metric-icon { font-size: 1.1rem; width: 28px; text-align: center; flex-shrink: 0; }
+.metric-info { flex: 1; }
+.metric-name { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: .15rem; }
+.metric-val { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--ink); }
+.metric-badge { font-size: .72rem; font-weight: 500; padding: 3px 10px; border-radius: 50px; white-space: nowrap; }
+.badge-good { background: rgba(82,183,136,.12); color: var(--mid); }
+.badge-warn { background: rgba(245,158,11,.12); color: #92400e; }
+.badge-bad  { background: rgba(239,68,68,.1); color: #991b1b; }
+.reco-title { font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); margin: 1.2rem 0 .7rem; display: block; }
+.reco-list { display: flex; flex-direction: column; gap: .5rem; }
+.reco-item { display: flex; align-items: flex-start; gap: .6rem; font-size: .83rem; font-weight: 300; color: #555; line-height: 1.55; }
+.reco-item::before { content: '→'; color: var(--sage); font-weight: 700; flex-shrink: 0; }
+.predict-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 2rem; text-align: center; color: var(--muted); background: white; border-radius: 20px; border: 1px solid rgba(26,58,42,.07); }
+.predict-placeholder .ph-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .5; }
+.predict-placeholder p { font-size: .85rem; font-weight: 300; line-height: 1.7; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fillGlass { from { transform:scale(.7); opacity:.5; } to { transform:scale(1); opacity:1; } }
+
+@media(max-width:900px) {
+  .form-row { grid-template-columns: 1fr; }
+  .meals-grid, .snacks-grid { grid-template-columns: 1fr; }
+  .meal-card { border-right: none; border-bottom: 1px solid rgba(26,58,42,.07); }
+  .predict-wrap { grid-template-columns: 1fr; }
+  .module-section { padding: 3.5rem 5%; }
+}
+@media(max-width:500px) {
+  .water-btns { flex-direction: column; }
+  .w-btn { width: 100%; }
+}
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="ht-hero">
+  <span class="ht-eyebrow">🌿 Interactive Health Tools</span>
+  <h1>Your Personal<br><em>Health Toolkit</em></h1>
+  <p>Indian diet plans, snack recipes, hydration tracking, and a 30-day health forecast — all in one place.</p>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODULE 1 — INDIAN DIET RECOMMENDATION
+═══════════════════════════════════════ -->
+<section class="module-section">
+  <span class="sec-eyebrow">🇮🇳 Personalised Indian Nutrition</span>
+  <h2 class="sec-title">Indian Diet Recommendation</h2>
+  <p class="sec-sub">Choose your goal, diet type, allergies and spice level — get a full personalised Indian meal plan with breakfast, lunch, dinner and healthy snack recipes.</p>
+
+  <!-- Form -->
+  <div class="diet-form-card" id="dietFormCard">
+    <h3>⚙️ Your Preferences</h3>
+
+    <div class="form-row">
+      <div>
+        <span class="field-lbl">Health Goal</span>
+        <div class="opt-group">
+          <div class="opt-btn active" data-group="goal" data-val="loss"     onclick="selectOpt(this)">🔥 Weight Loss</div>
+          <div class="opt-btn"        data-group="goal" data-val="muscle"   onclick="selectOpt(this)">💪 Muscle Gain</div>
+          <div class="opt-btn"        data-group="goal" data-val="balanced" onclick="selectOpt(this)">⚖️ Balanced</div>
+        </div>
+      </div>
+      <div>
+        <span class="field-lbl">Diet Type</span>
+        <div class="opt-group">
+          <div class="opt-btn active" data-group="diet" data-val="nonveg" onclick="selectOpt(this)">🍗 Non-Veg</div>
+          <div class="opt-btn"        data-group="diet" data-val="veg"    onclick="selectOpt(this)">🥦 Vegetarian</div>
+          <div class="opt-btn"        data-group="diet" data-val="vegan"  onclick="selectOpt(this)">🌱 Vegan</div>
+        </div>
+      </div>
+      <div>
+        <span class="field-lbl">Spice Level</span>
+        <div class="opt-group">
+          <div class="spice-btn active" data-group="spice" data-val="mild"   onclick="selectOpt(this)">🟡 Mild</div>
+          <div class="spice-btn"        data-group="spice" data-val="medium" onclick="selectOpt(this)">🟠 Medium</div>
+          <div class="spice-btn"        data-group="spice" data-val="spicy"  onclick="selectOpt(this)">🔴 Spicy</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:1.4rem;">
+      <span class="field-lbl">Allergies &amp; Intolerances</span>
+      <span class="field-hint">Select all that apply — allergic ingredients will be flagged with alternatives</span>
+      <div class="opt-group" id="grp-allergy">
+        <div class="opt-btn multi" data-val="nuts"    onclick="toggleAllergy(this)">🥜 Nuts</div>
+        <div class="opt-btn multi" data-val="dairy"   onclick="toggleAllergy(this)">🥛 Dairy</div>
+        <div class="opt-btn multi" data-val="gluten"  onclick="toggleAllergy(this)">🌾 Gluten</div>
+        <div class="opt-btn multi" data-val="eggs"    onclick="toggleAllergy(this)">🥚 Eggs</div>
+        <div class="opt-btn multi" data-val="seafood" onclick="toggleAllergy(this)">🐟 Seafood</div>
+        <div class="opt-btn multi" data-val="none" id="noneBtn" onclick="clearAllergies()">✅ None</div>
+      </div>
+    </div>
+
+    <button class="gen-btn" onclick="generateDietPlan()">🍽️ Generate My Indian Diet Plan</button>
+  </div>
+
+  <!-- Results -->
+  <div class="diet-results" id="dietResults">
+    <div class="result-hero">
+      <h3 id="planTitle">Your Personalised Plan</h3>
+      <div class="result-tags" id="planTags"></div>
+    </div>
+    <div class="allergy-warn" id="allergyWarn" style="display:none;"></div>
+
+    <!-- Tabs -->
+    <div class="plan-tabs">
+      <div class="plan-tab active" onclick="switchTab('meals',this)">🍽️ Daily Meals</div>
+      <div class="plan-tab" onclick="switchTab('snacks',this)">🥙 Healthy Snacks</div>
+    </div>
+
+    <div class="tab-panel active" id="tab-meals">
+      <div class="meals-grid" id="mealsGrid"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-snacks">
+      <p class="snacks-intro">Healthy Indian snacks matched to your diet type — perfect between meals.</p>
+      <div class="snacks-grid" id="snacksGrid"></div>
+    </div>
+
+    <button class="regen-btn" onclick="showForm()">← Change Preferences</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MODULE 2 — WATER TRACKER
+═══════════════════════════════════════ -->
+<section class="module-section alt">
+  <span class="sec-eyebrow">💧 Daily Hydration</span>
+  <h2 class="sec-title">Water Intake Tracker</h2>
+  <p class="sec-sub">Stay hydrated throughout the day. Your goal is 8 glasses daily.</p>
+  <div class="water-wrap">
+    <div class="water-stats">
+      <div>
+        <div class="water-count"><span id="wCount">0</span> / 8</div>
+        <div class="water-label">Glasses Today</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--sage);" id="wPct">0%</div>
+        <div class="water-label">of Daily Goal</div>
+      </div>
+    </div>
+    <div class="water-bar-wrap"><div class="water-bar-fill" id="wBar"></div></div>
+    <div class="glasses-grid" id="glassesGrid"></div>
+    <div class="water-msg" id="wMsg">Click "Add Glass" to start tracking your hydration!</div>
+    <div class="water-btns">
+      <button class="w-btn w-btn-add" id="wAddBtn" onclick="addGlass()">+ Add Glass</button>
+      <button class="w-btn w-btn-reset" onclick="resetWater()">↺ Reset Day</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MODULE 3 — HEALTH PREDICTION
+═══════════════════════════════════════ -->
+<section class="module-section">
+  <span class="sec-eyebrow">🔮 30-Day Forecast</span>
+  <h2 class="sec-title">Future Health Prediction</h2>
+  <p class="sec-sub">Enter your daily lifestyle habits and get a personalised 30-day health forecast with actionable recommendations.</p>
+  <div class="predict-wrap">
+    <div class="predict-form">
+      <h3>📋 Your Lifestyle Inputs</h3>
+      <div class="input-group">
+        <label class="input-label">Glasses of Water Per Day</label>
+        <span class="input-sub">Recommended: 8 glasses</span>
+        <input type="number" class="pred-input" id="pWater" min="0" max="20" placeholder="e.g. 5">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Junk Food Meals Per Week</label>
+        <span class="input-sub">Ideal: 1 or fewer</span>
+        <input type="number" class="pred-input" id="pJunk" min="0" max="21" placeholder="e.g. 3">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Exercise Minutes Per Day</label>
+        <span class="input-sub">Recommended: 30+ minutes</span>
+        <input type="number" class="pred-input" id="pExercise" min="0" max="300" placeholder="e.g. 20">
+      </div>
+      <button class="pred-btn" onclick="predict()">🔮 Generate My 30-Day Prediction</button>
+    </div>
+    <div class="predict-results" id="predResults">
+      <div class="results-header">
+        <h3>Lifestyle Prediction (30 Days)</h3>
+        <span class="results-badge" id="predScore">—</span>
+      </div>
+      <div id="predMetrics"></div>
+      <span class="reco-title">💡 Recommendations</span>
+      <div class="reco-list" id="predRecos"></div>
+    </div>
+    <div class="predict-placeholder" id="predPlaceholder">
+      <div class="ph-icon">🔮</div>
+      <p>Fill in your lifestyle details and click <strong>Generate Prediction</strong> to see your personalised 30-day health forecast.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ══════════════════════════════════════
+   DATA — MEALS
+══════════════════════════════════════ */
+const MEAL_DB = {
+  loss: {
+    nonveg: {
+      breakfast:{ items:['2 Idli + Sambar','Green Chutney','1 Boiled Egg','Green Tea'], kcal:'~310 kcal', recipe:{ name:'Idli with Sambar & Egg', ing:['2 cups idli batter','1 cup toor dal','Drumstick, tomato','Tamarind paste','Mustard seeds, curry leaves','1 boiled egg'], steps:['Steam idlis for 12 min on medium heat.','Pressure cook dal with vegetables for 3 whistles.','Add tamarind water, temper with mustard and curry leaves.','Serve with boiled egg and green chutney.'] }},
+      lunch:{ items:['1 cup Brown Rice','Grilled Chicken 100g','Dal Tadka','Cucumber Salad'], kcal:'~480 kcal', recipe:{ name:'Grilled Chicken Dal Bowl', ing:['100g chicken breast','1 cup toor dal','1 cup brown rice','Turmeric, cumin, coriander','Lemon, salt, pepper'], steps:['Marinate chicken with lemon and spices, grill 15 min.','Cook brown rice with 2 cups water for 25 min.','Pressure cook dal for 4 whistles, add tadka.','Serve all together with fresh salad.'] }},
+      dinner:{ items:['2 Wheat Chapati','Light Fish Curry','1 cup Curd','Salad'], kcal:'~400 kcal', recipe:{ name:'Light Fish Curry', ing:['150g fish (rohu/tilapia)','1 tomato, 1 onion','Ginger-garlic paste','Turmeric, coriander, cumin','Salt, oil 1 tsp'], steps:['Fry onion-tomato masala with spices until oil separates.','Add fish pieces and ¼ cup water.','Simmer on low heat 12 min until cooked.','Serve hot with chapati and curd.'] }}
+    },
+    veg: {
+      breakfast:{ items:['2 Idli + Sambar','Coconut Chutney','1 cup Buttermilk'], kcal:'~300 kcal', recipe:{ name:'Idli with Coconut Chutney', ing:['2 cups idli batter','½ cup fresh coconut','Green chilli, ginger','Curry leaves, mustard seeds'], steps:['Steam idlis for 12 minutes.','Blend coconut with chilli and ginger into chutney.','Temper with mustard seeds and curry leaves.','Serve hot with chutney.'] }},
+      lunch:{ items:['1 cup Brown Rice','Palak Dal','Mixed Veg Sabzi','Curd'], kcal:'~450 kcal', recipe:{ name:'Palak Dal', ing:['1 cup moong dal','200g spinach','1 tomato, 1 onion','Ginger-garlic paste','Turmeric, cumin, ghee 1 tsp'], steps:['Pressure cook dal for 3 whistles until soft.','Blanch spinach 2 min and blend to puree.','Fry onion-tomato masala, add spinach then dal.','Simmer 5 min, finish with ghee.'] }},
+      dinner:{ items:['2 Chapati','Low-fat Paneer Bhurji','Dal Soup','Salad'], kcal:'~380 kcal', recipe:{ name:'Low-fat Paneer Bhurji', ing:['150g low-fat paneer','1 onion, 2 tomatoes','Bell pepper','Cumin, turmeric, red chilli','Oil 1 tsp, coriander'], steps:['Heat oil, add cumin seeds.','Sauté onion-tomato-pepper until soft.','Add spices, crumble paneer in.','Toss on high heat 3 min, garnish coriander.'] }}
+    },
+    vegan: {
+      breakfast:{ items:['Vegetable Upma','Coconut Chutney','1 Banana','Green Tea'], kcal:'~290 kcal', recipe:{ name:'Vegetable Upma', ing:['1 cup semolina (rava)','Carrot, peas, beans','Mustard seeds, curry leaves','Oil 1 tbsp, lemon juice, salt'], steps:['Dry roast rava until light golden. Set aside.','Heat oil, add mustard seeds and curry leaves.','Add chopped vegetables, sauté 3 min.','Add 2 cups boiling water, pour rava, stir until thick. Add lemon.'] }},
+      lunch:{ items:['Brown Rice','Vegan Rajma','Salad','Lemon Water'], kcal:'~430 kcal', recipe:{ name:'Vegan Rajma Curry', ing:['1 cup kidney beans (soaked overnight)','2 onions, 3 tomatoes','Ginger-garlic paste','Rajma masala 1.5 tbsp','Oil, salt, coriander'], steps:['Pressure cook soaked beans for 7 whistles.','Fry onion dark golden, add tomatoes and masala.','Add beans and 1 cup water, simmer 15 min.','Garnish with coriander. No cream.'] }},
+      dinner:{ items:['2 Chapati','Chana Masala','Stir-fried Greens','Lemon Water'], kcal:'~360 kcal', recipe:{ name:'Chana Masala', ing:['1 cup chickpeas (soaked)','2 tomatoes, 1 onion','Ginger-garlic paste','Chana masala 2 tbsp','Amchur powder, oil, salt'], steps:['Pressure cook chickpeas for 5 whistles.','Fry onion until dark golden, add ginger-garlic.','Add tomatoes and chana masala, cook 10 min.','Add chickpeas and amchur, simmer 10 min.'] }}
+    }
+  },
+  muscle: {
+    nonveg: {
+      breakfast:{ items:['3-Egg Masala Omelette','3 Whole Wheat Parathas','1 glass Milk','1 Banana'], kcal:'~680 kcal', recipe:{ name:'Masala Egg Omelette', ing:['3 eggs','1 onion, 1 tomato, green chilli','Turmeric, salt, pepper','Oil 1 tsp, coriander leaves'], steps:['Beat eggs with salt, turmeric and pepper.','Sauté diced onion, tomato and chilli in oil.','Pour egg mixture over, cook on medium flame.','Fold and serve hot with paratha.'] }},
+      lunch:{ items:['2 cups Rice','Chicken Curry 150g','Dal','Curd Raita'], kcal:'~820 kcal', recipe:{ name:'Chicken Curry', ing:['150g chicken (bone-in)','2 onions, 2 tomatoes','Ginger-garlic paste','Chicken masala 2 tbsp','Bay leaf, cloves, cardamom, oil'], steps:['Marinate chicken with masala for 30 min.','Fry onions golden, add ginger-garlic and tomatoes.','Add chicken and 1 cup water.','Pressure cook for 3 whistles. Garnish.'] }},
+      dinner:{ items:['3 Chapati','Chicken Keema with Peas','Paneer Salad','1 cup Milk'], kcal:'~620 kcal', recipe:{ name:'Chicken Keema', ing:['150g minced chicken','1 onion, 2 tomatoes','Ginger-garlic paste','Peas ½ cup','Garam masala, cumin, oil'], steps:['Fry onion golden, add ginger-garlic paste.','Add tomatoes and masala, cook 5 min.','Add keema, break lumps, cook 10 min on medium.','Add peas, cover and simmer 8 min.'] }}
+    },
+    veg: {
+      breakfast:{ items:['Paneer Bhurji','3 Whole Wheat Parathas','1 cup Milk','1 Banana'], kcal:'~650 kcal', recipe:{ name:'Paneer Bhurji', ing:['200g paneer','2 onions, 2 tomatoes','Ginger-garlic paste','Cumin, turmeric, garam masala','Oil 2 tbsp, coriander'], steps:['Heat oil, add cumin seeds until they splutter.','Sauté onions golden, add ginger-garlic.','Add tomatoes and all spices, cook until oil separates.','Add crumbled paneer, toss well 3 min.'] }},
+      lunch:{ items:['2 cups Rice','Rajma Curry','Chole (Chickpeas)','Curd'], kcal:'~780 kcal', recipe:{ name:'Rajma-Chole Combo', ing:['½ cup rajma + ½ cup chole (both soaked)','2 onions, 2 tomatoes','Rajma masala 2 tbsp','Ghee 1 tsp, coriander'], steps:['Pressure cook both legumes for 6 whistles.','Fry thick onion-tomato masala.','Add both legumes and simmer 15 min.','Finish with ghee and coriander.'] }},
+      dinner:{ items:['3 Chapati','Paneer Butter Masala','Dal','1 cup Milk'], kcal:'~600 kcal', recipe:{ name:'Paneer Butter Masala', ing:['200g paneer cubes','Tomato puree 1 cup','1 onion, ginger-garlic','Butter 1 tbsp, cream 2 tbsp','Garam masala, kashmiri red chilli'], steps:['Blend fried onion with tomatoes.','Add butter and spices, sauté 2 min.','Add tomato-onion puree, simmer 10 min.','Add paneer and cream, cook 5 min more.'] }}
+    },
+    vegan: {
+      breakfast:{ items:['Masala Tofu Scramble','3 Whole Wheat Parathas','Soy Milk','1 Banana'], kcal:'~620 kcal', recipe:{ name:'Masala Tofu Scramble', ing:['200g firm tofu (crumbled)','1 onion, 1 tomato','Turmeric, cumin, red chilli','Oil 1 tbsp, coriander leaves'], steps:['Heat oil, add cumin seeds.','Sauté onion-tomato with spices until soft.','Add crumbled tofu, toss on high heat 4 min.','Garnish with coriander and serve hot.'] }},
+      lunch:{ items:['2 cups Rice','High-Protein Chana Masala','Rajma Dal','Coconut Curd'], kcal:'~720 kcal', recipe:{ name:'High-Protein Chana', ing:['1 cup chickpeas (soaked)','2 tomatoes, 1 onion','Chana masala 2 tbsp','Amchur powder, oil, coriander'], steps:['Pressure cook chickpeas for 5 whistles.','Make thick masala with onion and tomatoes.','Combine and simmer 10 min with amchur.','Serve with rice and coconut curd.'] }},
+      dinner:{ items:['3 Chapati','Tofu Palak Curry','Mixed Bean Salad','Soy Milk'], kcal:'~560 kcal', recipe:{ name:'Tofu Palak Curry', ing:['200g firm tofu (cubed)','300g spinach','1 onion, 1 tomato','Ginger-garlic paste','Cumin, garam masala, oil'], steps:['Blanch spinach 2 min, blend smooth.','Fry onion-tomato masala with spices.','Add spinach puree and tofu cubes.','Simmer 8 min on low heat.'] }}
+    }
+  },
+  balanced: {
+    nonveg: {
+      breakfast:{ items:['Vegetable Upma','1 Boiled Egg','Seasonal Fruit','Green Tea'], kcal:'~370 kcal', recipe:{ name:'Upma with Egg', ing:['1 cup semolina','Mixed vegetables','Mustard seeds, curry leaves','1 boiled egg, lemon juice'], steps:['Roast rava golden, set aside.','Temper oil, add mustard, curry leaves and vegetables.','Add boiling water, stir in rava until thick.','Serve with boiled egg and lemon.'] }},
+      lunch:{ items:['2 Chapati + Rice','Mixed Dal','Grilled Chicken 100g','Raita','Salad'], kcal:'~580 kcal', recipe:{ name:'Mixed Dal with Grilled Chicken', ing:['¼ cup each toor, moong, masoor dal','100g chicken breast','Ghee 1 tsp, spices','Lemon juice, coriander'], steps:['Cook all dals together for 4 whistles.','Add tadka with ghee and spices.','Grill chicken with lemon and spices 15 min.','Serve together with raita and salad.'] }},
+      dinner:{ items:['2 Chapati','Egg Curry','Dal Soup','1 cup Curd'], kcal:'~440 kcal', recipe:{ name:'Egg Curry', ing:['3 boiled eggs','2 onions, 2 tomatoes','Ginger-garlic paste','Egg masala 1.5 tbsp','Oil, coriander'], steps:['Fry onions dark golden.','Add ginger-garlic and tomatoes with masala.','Slit boiled eggs and add to gravy.','Simmer 8 min and serve hot.'] }}
+    },
+    veg: {
+      breakfast:{ items:['Vegetable Poha','1 cup Curd','Seasonal Fruit','Chai'], kcal:'~340 kcal', recipe:{ name:'Vegetable Poha', ing:['1 cup flattened rice (poha)','Onion, potato, green peas','Mustard seeds, curry leaves, turmeric','Lemon juice, oil 1 tbsp, coriander'], steps:['Rinse poha in water, drain well.','Heat oil, add mustard seeds, curry leaves.','Sauté onion and potato 5 min, add peas.','Add poha, turmeric and lemon, toss well.'] }},
+      lunch:{ items:['2 Chapati + Rice','Mixed Dal','Paneer Sabzi','Raita'], kcal:'~520 kcal', recipe:{ name:'Paneer Sabzi', ing:['150g paneer (cubed)','Mixed vegetables (capsicum, peas, carrot)','1 onion, 1 tomato','Spices, oil 1 tbsp'], steps:['Lightly fry paneer cubes until golden.','Make masala with onion-tomato and spices.','Add vegetables and cook 5 min.','Add paneer, cover and cook 8 min.'] }},
+      dinner:{ items:['2 Chapati','Mixed Vegetable Curry','Dal Soup','1 cup Curd'], kcal:'~400 kcal', recipe:{ name:'Mixed Vegetable Curry', ing:['2 cups mixed vegetables','Tomato puree ½ cup','1 onion, ginger-garlic paste','Garam masala, turmeric, oil'], steps:['Fry onion until golden brown.','Add ginger-garlic and tomato puree with spices.','Add vegetables and ½ cup water.','Cover and cook 12 min until tender.'] }}
+    },
+    vegan: {
+      breakfast:{ items:['Vegetable Upma','Coconut Chutney','Fruit Bowl','Green Tea'], kcal:'~320 kcal', recipe:{ name:'Vegetable Upma', ing:['1 cup rava','Carrot, peas, capsicum','Mustard seeds, curry leaves','Lemon juice, oil, salt'], steps:['Dry roast rava until golden.','Temper oil with mustard seeds and curry leaves.','Add vegetables and sauté 3 min.','Add boiling water, stir in rava until thick.'] }},
+      lunch:{ items:['2 Chapati + Rice','Mixed Dal','Vegetable Curry','Pickled Onions'], kcal:'~490 kcal', recipe:{ name:'Mixed Dal', ing:['⅓ cup each toor, moong, masoor dal','1 tomato, 1 onion','Ginger-garlic paste','Cumin, turmeric, oil'], steps:['Wash and pressure cook dals for 4 whistles.','Make tadka with oil, cumin, onion and tomato.','Combine with dal, add water if needed.','Simmer 5 min and serve hot.'] }},
+      dinner:{ items:['2 Chapati','Chana Sabzi','Stir-fried Greens','Coconut Curd'], kcal:'~380 kcal', recipe:{ name:'Chana Sabzi', ing:['1 cup boiled chickpeas','Spinach or kale (handful)','1 onion, 1 tomato','Amchur, garam masala, oil'], steps:['Fry onion-tomato masala until thick.','Add garam masala and amchur.','Add chickpeas and greens.','Cook on medium 8 min.'] }}
+    }
+  }
+};
+
+/* ══════════════════════════════════════
+   DATA — SNACKS
+══════════════════════════════════════ */
+const SNACK_DB = {
+  nonveg: [
+    { name:'Egg Chaat', emoji:'🥚', cal:'~120 kcal', desc:'Quick protein-packed chaat with boiled eggs and Indian spices.', ing:['2 boiled eggs','Chaat masala ½ tsp','Red onion finely diced','Coriander leaves','Lemon juice'], steps:['Slice boiled eggs in half.','Sprinkle chaat masala generously.','Top with diced onion and coriander.','Squeeze lemon juice and serve.'] },
+    { name:'Chicken Tikka Skewers', emoji:'🍗', cal:'~180 kcal', desc:'Smoky grilled chicken marinated in yogurt and tikka spices.', ing:['100g chicken breast (cubed)','Curd 2 tbsp','Tikka masala 1 tbsp','Lemon juice, oil 1 tsp'], steps:['Marinate chicken in curd and tikka masala for 1 hour.','Thread onto skewers.','Grill or air-fry at 200°C for 15 min.','Serve with mint chutney.'] },
+    { name:'Roasted Makhana', emoji:'🌰', cal:'~100 kcal', desc:'Light and crunchy fox nuts — a perfect guilt-free snack.', ing:['1 cup fox nuts (makhana)','Ghee ½ tsp','Rock salt','Black pepper','Chaat masala (optional)'], steps:['Heat ghee in a pan on low flame.','Add makhana and stir continuously.','Roast for 5–7 min until crunchy.','Sprinkle salt and pepper. Cool and store.'] }
+  ],
+  veg: [
+    { name:'Paneer Tikka', emoji:'🧀', cal:'~160 kcal', desc:'Marinated and grilled cottage cheese — high protein vegetarian snack.', ing:['100g paneer (cubed)','Curd 2 tbsp','Tikka masala 1 tbsp','Bell pepper and onion chunks'], steps:['Cut paneer into cubes and marinate in curd and masala 30 min.','Thread onto skewers with vegetables.','Grill or air-fry at 200°C for 10 min.','Serve with green mint chutney.'] },
+    { name:'Roasted Makhana', emoji:'🌰', cal:'~100 kcal', desc:'Light crunchy fox nuts — zero guilt, maximum crunch.', ing:['1 cup fox nuts','Ghee ½ tsp','Rock salt, chaat masala','Black pepper'], steps:['Heat ghee in pan on low.','Add makhana and roast 5–7 min stirring constantly.','Sprinkle all seasonings.','Cool completely before storing.'] },
+    { name:'Sprout Chaat', emoji:'🌱', cal:'~130 kcal', desc:'Protein-rich mixed sprouts tossed with tangy Indian spices.', ing:['1 cup mixed sprouts (moong, chana)','1 tomato, ½ onion (diced)','Chaat masala 1 tsp','Lemon juice, coriander'], steps:['Steam sprouts lightly for 3 min (optional).','Mix with diced tomato and onion.','Add chaat masala and lemon juice.','Toss well and serve immediately.'] }
+  ],
+  vegan: [
+    { name:'Roasted Chana', emoji:'🫘', cal:'~120 kcal', desc:'Crispy roasted Bengal gram — a classic Indian high-protein snack.', ing:['1 cup roasted Bengal gram (chana)','Lemon juice 1 tsp','Chaat masala ½ tsp','Red chilli powder','Finely chopped onion (optional)'], steps:['Use pre-roasted chana or roast raw ones in a dry pan.','Add lemon juice and all spices.','Toss with finely chopped onion.','Serve immediately.'] },
+    { name:'Banana Oat Bites', emoji:'🍌', cal:'~110 kcal', desc:'3-ingredient healthy bites — naturally sweet, no sugar added.', ing:['1 ripe banana (large)','½ cup rolled oats','Cardamom ¼ tsp','Dates 2 (optional)','Cinnamon pinch'], steps:['Mash banana thoroughly in a bowl.','Mix in oats, cardamom and cinnamon.','Add chopped dates if using.','Shape into small balls, bake at 180°C for 15 min.'] },
+    { name:'Sprout Chaat', emoji:'🌱', cal:'~130 kcal', desc:'Crunchy sprouts tossed with tangy Indian spices — fully vegan.', ing:['1 cup mixed sprouts','Cucumber, tomato (diced)','Chaat masala, lemon juice','Coriander, green chilli (optional)'], steps:['Mix fresh sprouts with diced vegetables.','Add chaat masala and lemon juice.','Toss well with coriander.','Serve fresh immediately.'] }
+  ]
+};
+
+/* Allergy substitutions */
+const ALLERGY_SUBS = {
+  dairy:  { from:['milk','curd','paneer','butter','cream','ghee'], to:['soy milk','coconut curd','tofu','coconut oil','coconut cream','coconut oil'] },
+  eggs:   { from:['egg','omelette','boiled egg'], to:['tofu scramble','veggie scramble','tofu'] },
+  nuts:   { from:['almond','cashew','peanut','walnut','makhana'], to:['seeds','pumpkin seeds','sunflower seeds','seeds','roasted chana'] },
+  gluten: { from:['chapati','paratha','roti','wheat','upma','rava'], to:['rice roti','rice paratha','corn roti','rice','idli','rice rava'] },
+  seafood:{ from:['fish','tuna','prawn','seafood'], to:['tofu','mushroom','chickpeas','paneer/tofu'] }
+};
+
+/* State */
+let selectedGoal = 'loss', selectedDiet = 'nonveg', selectedSpice = 'mild', selectedAllergies = [];
+
+/* Selector functions */
+function selectOpt(el) {
+  const group = el.dataset.group;
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (group === 'goal')  selectedGoal  = el.dataset.val;
+  if (group === 'diet')  selectedDiet  = el.dataset.val;
+  if (group === 'spice') selectedSpice = el.dataset.val;
+}
+
+function toggleAllergy(el) {
+  document.getElementById('noneBtn').classList.remove('active');
+  el.classList.toggle('active');
+  const val = el.dataset.val;
+  if (el.classList.contains('active')) { if (!selectedAllergies.includes(val)) selectedAllergies.push(val); }
+  else { selectedAllergies = selectedAllergies.filter(a => a !== val); }
+}
+
+function clearAllergies() {
+  document.querySelectorAll('#grp-allergy .multi').forEach(b => b.classList.remove('active'));
+  document.getElementById('noneBtn').classList.add('active');
+  selectedAllergies = [];
+}
+
+/* Generate plan */
+function generateDietPlan() {
+  const plan = MEAL_DB[selectedGoal][selectedDiet];
+  if (!plan) return;
+
+  const goalLbl  = {loss:'Weight Loss', muscle:'Muscle Gain', balanced:'Balanced'}[selectedGoal];
+  const dietLbl  = {nonveg:'Non-Vegetarian', veg:'Vegetarian', vegan:'Vegan'}[selectedDiet];
+  const spiceLbl = {mild:'Mild 🟡', medium:'Medium 🟠', spicy:'Spicy 🔴'}[selectedSpice];
+
+  document.getElementById('planTitle').textContent = `Your ${goalLbl} ${dietLbl} Plan`;
+  document.getElementById('planTags').innerHTML =
+    `<span class="r-tag green">${goalLbl}</span>` +
+    `<span class="r-tag">${dietLbl}</span>` +
+    `<span class="r-tag">${spiceLbl}</span>` +
+    (selectedAllergies.length ? `<span class="r-tag">⚠️ ${selectedAllergies.join(', ')}-free</span>` : '');
+
+  /* Allergy warning */
+  const aw = document.getElementById('allergyWarn');
+  if (selectedAllergies.length) {
+    aw.style.display = 'block';
+    aw.innerHTML = `⚠️ <strong>Allergy Note:</strong> You selected <strong>${selectedAllergies.join(', ')}</strong> allergies. Items containing these are highlighted below with safe alternatives.`;
+  } else { aw.style.display = 'none'; }
+
+  /* Render meals */
+  const meals = [
+    {key:'breakfast', icon:'🌅', label:'Breakfast'},
+    {key:'lunch',     icon:'☀️', label:'Lunch'},
+    {key:'dinner',    icon:'🌙', label:'Dinner'}
+  ];
+  document.getElementById('mealsGrid').innerHTML = meals.map(m => {
+    const md = plan[m.key]; const rid = `r-${m.key}`;
+    const itemsHTML = md.items.map(i => {
+      let flagged = false, altNote = '';
+      selectedAllergies.forEach(al => {
+        const sub = ALLERGY_SUBS[al];
+        if (sub) sub.from.forEach((f, idx) => {
+          if (i.toLowerCase().includes(f) && !flagged) {
+            flagged = true; altNote = `Replace with: ${sub.to[idx]}`;
+          }
+        });
+      });
+      return `<div class="meal-item" style="${flagged ? 'background:rgba(245,158,11,.07);border-radius:6px;padding:4px 6px;' : ''}">
+        ${i}${flagged ? `<br><span style="color:#d97706;font-size:.7rem;">⚠️ ${altNote}</span>` : ''}
+      </div>`;
+    }).join('');
+    const ingHTML   = md.recipe.ing.map(i   => `<li>${i}</li>`).join('');
+    const stepsHTML = md.recipe.steps.map((s,i) => `<li><strong>${i+1}.</strong> ${s}</li>`).join('');
+    return `<div class="meal-card">
+      <div class="meal-time"><div class="meal-icon">${m.icon}</div><span class="meal-label">${m.label}</span></div>
+      <div class="meal-items">${itemsHTML}</div>
+      <div class="meal-kcal">🔥 ${md.kcal}</div>
+      <button class="recipe-btn" id="btn-${rid}" onclick="toggleRecipe('${rid}')">📖 View Recipe <span class="arr">▾</span></button>
+      <div class="recipe-drawer" id="${rid}">
+        <h4>${md.recipe.name}</h4>
+        <span class="r-sec">Ingredients</span><ul>${ingHTML}</ul>
+        <span class="r-sec">Steps</span><ol>${stepsHTML}</ol>
+      </div>
+    </div>`;
+  }).join('');
+
+  /* Render snacks */
+  const snacks = SNACK_DB[selectedDiet] || SNACK_DB.veg;
+  document.getElementById('snacksGrid').innerHTML = snacks.map((s, idx) => {
+    const sid = `snack-${idx}`;
+    const ingHTML   = s.ing.map(i => `<li>${i}</li>`).join('');
+    const stepsHTML = s.steps.map((st, i) => `<li><strong>${i+1}.</strong> ${st}</li>`).join('');
+    return `<div class="snack-card">
+      <div class="snack-top">
+        <div class="snack-emoji">${s.emoji}</div>
+        <div><div class="snack-name">${s.name}</div><div class="snack-cal">🔥 ${s.cal}</div></div>
+      </div>
+      <div class="snack-body">
+        <p class="snack-desc">${s.desc}</p>
+        <button class="snack-recipe-btn" onclick="toggleSnack('${sid}')">📖 View Recipe ▾</button>
+        <div class="snack-drawer" id="${sid}">
+          <span class="r-sec">Ingredients</span><ul>${ingHTML}</ul>
+          <span class="r-sec">Steps</span><ol>${stepsHTML}</ol>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('dietFormCard').style.display = 'none';
+  document.getElementById('dietResults').classList.add('visible');
+  window.scrollTo({top: document.getElementById('dietResults').offsetTop - 100, behavior:'smooth'});
+}
+
+function showForm() {
+  document.getElementById('dietFormCard').style.display = 'block';
+  document.getElementById('dietResults').classList.remove('visible');
+}
+
+function toggleRecipe(id) {
+  const d = document.getElementById(id), b = document.getElementById('btn-'+id);
+  const open = d.classList.contains('open');
+  document.querySelectorAll('.recipe-drawer.open').forEach(x => x.classList.remove('open'));
+  document.querySelectorAll('.recipe-btn.open').forEach(x => x.classList.remove('open'));
+  if (!open) { d.classList.add('open'); b.classList.add('open'); }
+}
+
+function toggleSnack(id) {
+  const d = document.getElementById(id);
+  document.querySelectorAll('.snack-drawer.open').forEach(x => { if (x.id !== id) x.classList.remove('open'); });
+  d.classList.toggle('open');
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.plan-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+/* ══════════════════════════════════════
+   MODULE 2 — WATER TRACKER
+══════════════════════════════════════ */
+let waterCount = 0;
+const WATER_GOAL = 8;
+const W_MSG = [
+  'Click "Add Glass" to start tracking your hydration!',
+  'Great start! Keep going 💧', '2 glasses down! Your body thanks you 🙌',
+  'Halfway to your morning target!', '4 glasses! You\'re doing great 💪',
+  'More than halfway — stay consistent.', '6 glasses — almost there! 🌊',
+  'Just one more glass to go! 🎯', '🎉 Goal reached! You drank all 8 glasses. Amazing!'
+];
+
+function initGlasses() {
+  const g = document.getElementById('glassesGrid'); g.innerHTML = '';
+  for (let i=0; i<WATER_GOAL; i++) {
+    const el = document.createElement('div');
+    el.className = 'glass-icon'; el.id = 'glass-'+i; el.innerHTML = '🥛';
+    g.appendChild(el);
+  }
+}
+
+function updateWaterUI() {
+  document.getElementById('wCount').textContent = waterCount;
+  const pct = Math.round((waterCount/WATER_GOAL)*100);
+  document.getElementById('wPct').textContent = pct+'%';
+  document.getElementById('wBar').style.width = pct+'%';
+  for (let i=0; i<WATER_GOAL; i++) {
+    const g = document.getElementById('glass-'+i);
+    if (i<waterCount) { g.classList.add('filled'); g.innerHTML='🥤'; }
+    else { g.classList.remove('filled'); g.innerHTML='🥛'; }
+  }
+  const msg = document.getElementById('wMsg');
+  if (waterCount >= WATER_GOAL) {
+    msg.textContent = W_MSG[8]; msg.classList.add('success');
+    document.getElementById('wAddBtn').disabled = true;
+  } else {
+    msg.textContent = `You drank ${waterCount} / ${WATER_GOAL} glasses today. ${W_MSG[waterCount]}`;
+    msg.classList.remove('success');
+    document.getElementById('wAddBtn').disabled = false;
+  }
+}
+
+function addGlass() { if (waterCount<WATER_GOAL) { waterCount++; updateWaterUI(); } }
+function resetWater() { waterCount=0; updateWaterUI(); }
+
+/* ══════════════════════════════════════
+   MODULE 3 — HEALTH PREDICTION
+══════════════════════════════════════ */
+function predict() {
+  const water    = parseInt(document.getElementById('pWater').value)||0;
+  const junk     = parseInt(document.getElementById('pJunk').value)||0;
+  const exercise = parseInt(document.getElementById('pExercise').value)||0;
+
+  let score=0;
+  if(water>=8) score+=3; else if(water>=5) score+=1;
+  if(junk<=1)  score+=3; else if(junk<=3)  score+=1;
+  if(exercise>=30) score+=3; else if(exercise>=15) score+=1;
+
+  const energy    = score>=7?['High','badge-good']:score>=4?['Medium','badge-warn']:['Low','badge-bad'];
+  const deficit   = (exercise>=30?1:0)-(junk>=5?2:junk>=3?1:0);
+  const weight    = deficit>0?['Gradual Loss','badge-good']:deficit===0?['Stable','badge-warn']:['Slight Increase','badge-bad'];
+  const hydration = water>=8?['Excellent','badge-good']:water>=5?['Moderate','badge-warn']:['Low','badge-bad'];
+  const skin      = (water>=8&&junk<=2)?['Healthy Glow','badge-good']:water>=5?['Moderate','badge-warn']:['Needs Care','badge-bad'];
+  const overall   = score>=8?'🌟 Excellent':score>=6?'✅ Good':score>=4?'⚠️ Fair':'❗ Needs Work';
+
+  const recos=[];
+  if(water<8)     recos.push(`Increase water to 8 glasses daily (currently ${water}).`);
+  if(junk>1)      recos.push(`Reduce junk food to once per week (currently ${junk}x/week).`);
+  if(exercise<30) recos.push(`Add ${30-exercise} more minutes of exercise daily.`);
+  if(water<5)     recos.push('Try drinking 1 glass of water every 2 hours.');
+  if(score>=7)    recos.push('You\'re doing great! Keep this up for lasting results.');
+  if(recos.length===0) recos.push('Excellent lifestyle! You\'re on track for great health.');
+
+  document.getElementById('predScore').textContent = overall;
+  document.getElementById('predMetrics').innerHTML = [
+    ['⚡','Energy Level',energy],['⚖️','Weight Trend',weight],
+    ['💧','Hydration',hydration],['✨','Skin & Digestion',skin]
+  ].map(([ic,nm,[vl,bc]])=>`
+    <div class="metric-row">
+      <div class="metric-icon">${ic}</div>
+      <div class="metric-info"><div class="metric-name">${nm}</div><div class="metric-val">${vl}</div></div>
+      <span class="metric-badge ${bc}">${vl}</span>
+    </div>`).join('');
+  document.getElementById('predRecos').innerHTML = recos.map(r=>`<div class="reco-item">${r}</div>`).join('');
+  document.getElementById('predPlaceholder').style.display = 'none';
+  document.getElementById('predResults').classList.add('visible');
+}
+
+window.addEventListener('DOMContentLoaded', () => { initGlasses(); updateWaterUI(); });
+</script>
+{% endblock %}

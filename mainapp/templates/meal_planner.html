@@ -1,0 +1,1093 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Meal Planner – NourishMe{% endblock %}
+
+{% block extra_css %}
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap');
+
+/* ─── Design tokens ─────────────────────────── */
+:root {
+  --ink:      #1c2b22;
+  --ink-mid:  #2d4a38;
+  --sage:     #52b788;
+  --sage-lt:  #b7e4c7;
+  --cream:    #faf8f3;
+  --cream-dk: #f0ece3;
+  --muted:    #8a9080;
+  --warn-bg:  #fdf8ee;
+  --warn-bd:  #e8d5a0;
+  --warn-txt: #7a5e1a;
+  --err-bg:   #fdf3f3;
+  --err-bd:   #e8b0b0;
+  --err-txt:  #7a2020;
+}
+
+/* ─── Hero ──────────────────────────────────── */
+.mp-hero {
+  background: var(--ink);
+  padding: 120px 10% 70px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.mp-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 60px;
+  background: var(--cream);
+  clip-path: ellipse(55% 100% at 50% 100%);
+}
+.mp-hero-eyebrow {
+  font-family: 'Jost', sans-serif;
+  font-size: .7rem; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: 1.2rem;
+}
+.mp-hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 5vw, 4rem);
+  font-weight: 300; color: #fff;
+  line-height: 1.15; margin-bottom: 1rem;
+  letter-spacing: -.01em;
+}
+.mp-hero h1 em { font-style: italic; color: var(--sage-lt); }
+.mp-hero p {
+  font-family: 'Jost', sans-serif;
+  font-size: .95rem; font-weight: 300;
+  color: rgba(255,255,255,.55);
+  max-width: 400px; margin: 0 auto;
+  line-height: 1.75;
+}
+
+/* ─── Step pill ─────────────────────────────── */
+.step-bar {
+  display: flex; justify-content: center; align-items: center; gap: 0;
+  background: white; padding: 1.1rem 0;
+  border-bottom: 1px solid rgba(28,43,34,.07);
+}
+.step-pill {
+  display: flex; align-items: center; gap: .55rem;
+  font-family: 'Jost', sans-serif;
+  font-size: .72rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); padding: 0 2rem;
+}
+.step-pill.active { color: var(--ink-mid); }
+.step-dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; font-weight: 700;
+  transition: all .3s;
+}
+.step-pill.active .step-dot {
+  background: var(--ink-mid); border-color: var(--ink-mid); color: white;
+}
+.step-line { width: 48px; height: 1px; background: rgba(28,43,34,.12); }
+
+/* ─── Form section ──────────────────────────── */
+.mp-form { background: var(--cream); padding: 4rem 5% 5rem; }
+.mp-form-inner { max-width: 820px; margin: 0 auto; }
+
+.form-intro { text-align: center; margin-bottom: 3rem; }
+.form-intro h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem; font-weight: 300;
+  color: var(--ink); margin-bottom: .5rem; letter-spacing: -.01em;
+}
+.form-intro p {
+  font-family: 'Jost', sans-serif;
+  font-size: .88rem; font-weight: 300;
+  color: var(--muted); line-height: 1.7;
+}
+
+/* ─── Cards ─────────────────────────────────── */
+.form-card {
+  background: white; border-radius: 16px; padding: 2rem 2.2rem;
+  border: 1px solid rgba(28,43,34,.07);
+  box-shadow: 0 1px 12px rgba(28,43,34,.05);
+  margin-bottom: 1.2rem;
+}
+.card-label {
+  font-family: 'Jost', sans-serif;
+  font-size: .65rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: 1.6rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.card-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: rgba(82,183,136,.2);
+}
+
+.field-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.1rem; }
+.field-grid.two-col { grid-template-columns: repeat(2,1fr); }
+
+.field { display: flex; flex-direction: column; gap: .35rem; }
+.field-label {
+  font-family: 'Jost', sans-serif;
+  font-size: .72rem; font-weight: 600;
+  letter-spacing: .05em; color: var(--ink);
+}
+
+/* ─── Custom select ─────────────────────────── */
+.cs { position: relative; }
+.cs-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--cream);
+  border: 1.5px solid rgba(28,43,34,.12); border-radius: 10px;
+  cursor: pointer; min-height: 44px;
+  font-family: 'Jost', sans-serif; font-size: .88rem;
+  color: var(--ink); transition: border-color .2s, box-shadow .2s;
+  gap: .5rem;
+}
+.cs-trigger:hover { border-color: var(--sage); }
+.cs.open .cs-trigger {
+  border-color: var(--ink-mid);
+  box-shadow: 0 0 0 3px rgba(45,74,56,.08);
+  border-radius: 10px 10px 0 0;
+}
+.cs-val { display: flex; align-items: center; gap: .45rem; flex: 1; min-width: 0; }
+.cs-val span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-placeholder { color: #bbb; font-weight: 300; }
+.cs-arrow {
+  width: 14px; height: 14px; flex-shrink: 0;
+  color: var(--muted); transition: transform .2s;
+}
+.cs.open .cs-arrow { transform: rotate(180deg); color: var(--ink-mid); }
+
+.cs-menu {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 999;
+  background: white;
+  border: 1.5px solid var(--ink-mid); border-top: none;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.13);
+  overflow: hidden; max-height: 0;
+  transition: max-height .22s ease;
+}
+.cs.open .cs-menu { max-height: 360px; overflow-y: auto; }
+
+.cs-group-lbl {
+  font-family: 'Jost', sans-serif;
+  font-size: .6rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--sage); padding: .75rem 1rem .3rem;
+  background: rgba(82,183,136,.04);
+  border-top: 1px solid rgba(28,43,34,.06);
+}
+.cs-group-lbl:first-child { border-top: none; }
+
+.cs-opt {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .65rem 1rem; cursor: pointer;
+  font-family: 'Jost', sans-serif; font-size: .85rem;
+  color: var(--ink); transition: background .12s;
+  border-left: 2px solid transparent;
+}
+.cs-opt:hover { background: var(--cream); border-left-color: var(--sage-lt); }
+.cs-opt.sel { background: rgba(82,183,136,.08); border-left-color: var(--sage); color: var(--ink-mid); font-weight: 500; }
+.cs-opt-icon { font-size: .95rem; width: 20px; text-align: center; flex-shrink: 0; }
+.cs-opt-check { margin-left: auto; color: var(--sage); font-size: .8rem; opacity: 0; }
+.cs-opt.sel .cs-opt-check { opacity: 1; }
+
+/* ─── Calorie preview ───────────────────────── */
+.cal-preview {
+  display: none; margin-top: 1.2rem;
+  background: var(--cream); border: 1px solid rgba(82,183,136,.2);
+  border-radius: 10px; padding: .85rem 1.1rem;
+  font-family: 'Jost', sans-serif; font-size: .82rem;
+  color: var(--ink-mid); line-height: 1.8; font-weight: 300;
+}
+.cal-preview strong { font-weight: 600; color: var(--ink); }
+
+.special-notice {
+  display: none; margin-top: .8rem;
+  background: var(--warn-bg); border: 1px solid var(--warn-bd);
+  border-radius: 10px; padding: .8rem 1.1rem;
+  font-family: 'Jost', sans-serif; font-size: .8rem;
+  color: var(--warn-txt); line-height: 1.75; font-weight: 300;
+}
+
+/* ─── Allergy chips ─────────────────────────── */
+.chip-group { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.chip {
+  display: flex; align-items: center; gap: .35rem;
+  padding: 6px 14px; border-radius: 50px;
+  border: 1.5px solid rgba(28,43,34,.12);
+  background: var(--cream); cursor: pointer;
+  font-family: 'Jost', sans-serif; font-size: .8rem;
+  font-weight: 400; color: var(--muted);
+  transition: all .18s; user-select: none;
+}
+.chip input { display: none; }
+.chip:hover { border-color: var(--sage); color: var(--ink-mid); }
+.chip.on { background: rgba(82,183,136,.1); border-color: var(--sage); color: var(--ink-mid); font-weight: 500; }
+
+.other-input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid rgba(28,43,34,.12); border-radius: 10px;
+  font-family: 'Jost', sans-serif; font-size: .85rem;
+  color: var(--ink); background: var(--cream);
+  transition: border-color .2s, box-shadow .2s;
+}
+.other-input:focus { outline: none; border-color: var(--ink-mid); box-shadow: 0 0 0 3px rgba(45,74,56,.08); }
+.other-input::placeholder { color: #ccc; font-weight: 300; }
+.field-hint { font-family: 'Jost', sans-serif; font-size: .72rem; color: var(--muted); margin-top: .35rem; font-weight: 300; }
+
+/* ─── Generate button ───────────────────────── */
+.gen-wrap { text-align: center; margin-top: 2.5rem; }
+
+/* ─── Download button ───────────────────────── */
+.btn-download {
+  display: inline-flex; align-items: center; gap: .6rem;
+  background: var(--sage); color: white; border: none;
+  border-radius: 12px; padding: 13px 32px;
+  font-family: 'Jost', sans-serif; font-size: .88rem;
+  font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  cursor: pointer; transition: background .2s, transform .2s, box-shadow .2s;
+  box-shadow: 0 6px 20px rgba(82,183,136,.35);
+  text-decoration: none;
+}
+.btn-download:hover { background: #3da876; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(82,183,136,.4); }
+.gen-btn {
+  display: inline-flex; align-items: center; gap: .6rem;
+  background: var(--ink); color: white; border: none;
+  border-radius: 12px; padding: 14px 42px;
+  font-family: 'Jost', sans-serif; font-size: .88rem;
+  font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  cursor: pointer; transition: background .2s, transform .2s, box-shadow .2s;
+  box-shadow: 0 6px 20px rgba(28,43,34,.25);
+}
+.gen-btn:hover { background: var(--ink-mid); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(28,43,34,.3); }
+
+/* ═══════════════════════════════════════════════
+   RESULTS
+═══════════════════════════════════════════════ */
+.mp-results { display: none; }
+
+/* Results hero */
+.res-hero {
+  background: var(--ink); padding: 3.5rem 10%; text-align: center;
+}
+.res-hero h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem,4vw,3rem); font-weight: 300;
+  color: white; margin-bottom: .4rem; letter-spacing: -.01em;
+}
+.res-hero p { font-family: 'Jost', sans-serif; font-size: .82rem; font-weight: 300; color: rgba(255,255,255,.5); }
+.res-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.4rem; }
+.res-pill {
+  font-family: 'Jost', sans-serif; font-size: .73rem;
+  font-weight: 500; letter-spacing: .04em;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 50px; padding: 5px 14px; color: rgba(255,255,255,.85);
+}
+.res-pill strong { color: var(--sage-lt); font-weight: 600; }
+
+/* Stats bar */
+.stats-bar {
+  background: white;
+  border-bottom: 1px solid rgba(28,43,34,.07);
+  padding: 2rem 10%;
+  display: flex; justify-content: center;
+  gap: 0;
+}
+.stat {
+  text-align: center; flex: 1;
+  padding: 0 1.5rem;
+  border-right: 1px solid rgba(28,43,34,.08);
+}
+.stat:last-child { border-right: none; }
+.stat-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem; font-weight: 300;
+  color: var(--ink); display: block; line-height: 1;
+}
+.stat-lbl {
+  font-family: 'Jost', sans-serif;
+  font-size: .62rem; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--muted); margin-top: .4rem; display: block;
+}
+
+/* Special banner */
+.special-banner {
+  display: none;
+  margin: 2rem 8% 0;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-bd);
+  border-radius: 12px; padding: 1rem 1.4rem;
+  font-family: 'Jost', sans-serif;
+  font-size: .83rem; color: var(--warn-txt); line-height: 1.8; font-weight: 300;
+}
+.special-banner strong { font-weight: 600; color: #5a3a00; }
+
+/* Grid */
+.res-body { padding: 2.5rem 8% 4rem; background: var(--cream); }
+.grid-title {
+  text-align: center; margin-bottom: 2.5rem;
+}
+.grid-title h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem; font-weight: 300; color: var(--ink);
+  letter-spacing: .02em;
+  display: inline-flex; align-items: center; gap: 1rem;
+}
+.grid-title h3::before,
+.grid-title h3::after {
+  content: ''; display: inline-block;
+  width: 40px; height: 1px; background: rgba(28,43,34,.18);
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.2rem;
+}
+
+/* Day card */
+.day-card {
+  background: white; border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(28,43,34,.07);
+  box-shadow: 0 2px 14px rgba(28,43,34,.05);
+  transition: transform .24s, box-shadow .24s;
+  animation: riseUp .5s ease both;
+}
+.day-card:hover { transform: translateY(-4px); box-shadow: 0 10px 32px rgba(28,43,34,.09); }
+
+.dc-head {
+  background: var(--ink); padding: .85rem 1.4rem;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.dc-day {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; font-weight: 400; color: white; letter-spacing: .02em;
+}
+.dc-num {
+  font-family: 'Jost', sans-serif;
+  font-size: .62rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255,255,255,.28);
+}
+
+.dc-body { padding: 1.3rem 1.4rem; }
+
+.meal-row { margin-bottom: .95rem; padding-bottom: .95rem; border-bottom: 1px solid rgba(28,43,34,.055); }
+.meal-row:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.meal-meta {
+  display: flex; align-items: center; gap: .4rem;
+  margin-bottom: .25rem;
+}
+.meal-icon {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: rgba(82,183,136,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .65rem; flex-shrink: 0;
+}
+.meal-type {
+  font-family: 'Jost', sans-serif;
+  font-size: .62rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--sage);
+}
+.meal-kcal {
+  font-family: 'Jost', sans-serif;
+  font-size: .62rem; font-weight: 400; color: var(--muted);
+  margin-left: auto;
+}
+.meal-name {
+  font-family: 'Jost', sans-serif;
+  font-size: .88rem; font-weight: 400; color: var(--ink);
+  line-height: 1.45; padding-left: 1.5rem;
+}
+
+/* Allergy swap — compact & elegant */
+.a-swap {
+  margin-top: .5rem; margin-left: 1.5rem;
+  padding: .55rem .8rem;
+  background: var(--warn-bg);
+  border-left: 2px solid var(--warn-bd);
+  border-radius: 0 8px 8px 0;
+  font-family: 'Jost', sans-serif; font-size: .76rem;
+}
+.a-swap-head { color: var(--warn-txt); font-weight: 600; font-size: .7rem; letter-spacing: .04em; margin-bottom: .2rem; }
+.a-swap-body { color: var(--ink); }
+.a-strike { text-decoration: line-through; color: var(--muted); }
+.a-arrow { color: var(--sage); font-weight: 700; margin: 0 .25rem; }
+.a-alt { font-weight: 600; color: var(--ink-mid); }
+.a-note { color: var(--muted); font-size: .7rem; font-style: italic; margin-top: .15rem; }
+
+.a-other {
+  margin-top: .5rem; margin-left: 1.5rem;
+  padding: .5rem .8rem;
+  background: var(--err-bg);
+  border-left: 2px solid var(--err-bd);
+  border-radius: 0 8px 8px 0;
+  font-family: 'Jost', sans-serif;
+  font-size: .76rem; color: var(--err-txt);
+}
+
+.dc-foot {
+  border-top: 1px solid rgba(28,43,34,.06);
+  padding: .75rem 1.4rem;
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--cream);
+}
+.dc-kcal {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem; font-weight: 400; color: var(--ink-mid);
+}
+.dc-macros {
+  font-family: 'Jost', sans-serif;
+  font-size: .68rem; font-weight: 400; color: var(--muted);
+  letter-spacing: .02em;
+}
+
+.no-res {
+  grid-column: 1/-1; text-align: center; padding: 4rem 2rem;
+  font-family: 'Jost', sans-serif; color: var(--muted);
+}
+.no-res h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--ink); margin: .8rem 0 .4rem; font-weight: 300; }
+
+/* Actions */
+.res-actions {
+  text-align: center; margin-top: 3rem;
+  display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;
+}
+.btn-ghost {
+  background: transparent; border: 1.5px solid var(--ink);
+  color: var(--ink); padding: 11px 28px; border-radius: 10px;
+  font-family: 'Jost', sans-serif; font-size: .82rem; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: all .2s;
+}
+.btn-ghost:hover { background: var(--ink); color: white; }
+.btn-fill {
+  background: var(--ink); color: white; border: 1.5px solid var(--ink);
+  padding: 11px 28px; border-radius: 10px;
+  font-family: 'Jost', sans-serif; font-size: .82rem; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: all .2s;
+  text-decoration: none; display: inline-block;
+}
+.btn-fill:hover { background: var(--ink-mid); border-color: var(--ink-mid); }
+
+@keyframes riseUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+@media(max-width:768px) {
+  .field-grid, .field-grid.two-col { grid-template-columns: 1fr; }
+  .stats-bar { gap: 1rem; flex-wrap: wrap; }
+  .stat { border-right: none; border-bottom: 1px solid rgba(28,43,34,.08); padding-bottom: 1rem; }
+  .stat:last-child { border-bottom: none; }
+  .step-bar { display: none; }
+  .mp-hero h1 { font-size: 2.4rem; }
+  .res-actions { flex-direction: column; align-items: center; }
+}
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══════════════════════════════════ -->
+<div class="mp-hero">
+  <div class="mp-hero-eyebrow">Personalised Nutrition</div>
+  <h1>Your <em>Perfect</em><br>7‑Day Meal Plan</h1>
+  <p>Answer a few questions and receive a science‑backed plan built just for you.</p>
+</div>
+
+<!-- ═══ STEP BAR ════════════════════════════════ -->
+<div class="step-bar">
+  <div class="step-pill active" id="s1">
+    <div class="step-dot">1</div> Your Preferences
+  </div>
+  <div class="step-line"></div>
+  <div class="step-pill" id="s2">
+    <div class="step-dot">2</div> Your Plan
+  </div>
+</div>
+
+<!-- ═══ FORM ════════════════════════════════════ -->
+<div class="mp-form" id="formSection">
+  <div class="mp-form-inner">
+
+    <div class="form-intro">
+      <h2>Tell us about yourself</h2>
+      <p>We calculate your exact calorie needs using the Mifflin–St Jeor formula and tailor every meal to your goals.</p>
+    </div>
+
+    <!-- Card 1: Goal -->
+    <div class="form-card">
+      <div class="card-label">Your Goal & Body</div>
+      <div class="field-grid">
+
+        <div class="field">
+          <div class="field-label">Main Goal</div>
+          <div class="cs" id="dd-goal">
+            <div class="cs-trigger" onclick="toggleCS('dd-goal')">
+              <div class="cs-val"><span class="cs-placeholder" id="lbl-goal">Select goal…</span></div>
+              <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="cs-menu">
+              <div class="cs-group-lbl">Diet Style</div>
+              <div class="cs-opt" data-v="balanced"      data-lbl="⚖️ Balanced / Healthy"    data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">⚖️</span>Balanced / Healthy<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="weight-loss"   data-lbl="🔥 Lose Weight"           data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">🔥</span>Lose Weight<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="high-protein"  data-lbl="💪 Build Muscle"          data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">💪</span>Build Muscle / High Protein<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="vegetarian"    data-lbl="🥦 Vegetarian"            data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">🥦</span>Vegetarian<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="vegan"         data-lbl="🌱 Vegan"                 data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">🌱</span>Vegan<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="mediterranean" data-lbl="🫒 Mediterranean"         data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">🫒</span>Mediterranean<span class="cs-opt-check">✓</span></div>
+              <div class="cs-group-lbl">Health Conditions</div>
+              <div class="cs-opt" data-v="heart-healthy" data-lbl="🫀 Heart Healthy"         data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">🫀</span>Heart Healthy<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="diabetic"      data-lbl="💉 Diabetic Friendly"     data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">💉</span>Diabetic Friendly<span class="cs-opt-check">✓</span></div>
+              <div class="cs-group-lbl">Life Stage</div>
+              <div class="cs-opt" data-v="pregnancy"     data-lbl="🤰 Pregnancy Nutrition"   data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">🤰</span>Pregnancy Nutrition<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="menstruation"  data-lbl="🌸 Menstrual Health"      data-dd="dd-goal" data-lbl-id="lbl-goal" data-hid="hGoal" onclick="pickCS(this)"><span class="cs-opt-icon">🌸</span>Menstrual Health<span class="cs-opt-check">✓</span></div>
+            </div>
+          </div>
+          <input type="hidden" id="hGoal" value="">
+        </div>
+
+        <div class="field">
+          <div class="field-label">Activity Level</div>
+          <div class="cs" id="dd-act">
+            <div class="cs-trigger" onclick="toggleCS('dd-act')">
+              <div class="cs-val"><span class="cs-placeholder" id="lbl-act">Select activity…</span></div>
+              <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="cs-menu">
+              <div class="cs-opt" data-v="sedentary" data-lbl="🪑 Sedentary"        data-dd="dd-act" data-lbl-id="lbl-act" data-hid="hAct" onclick="pickCS(this)"><span class="cs-opt-icon">🪑</span>Sedentary (desk job)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="light"     data-lbl="🚶 Lightly Active"   data-dd="dd-act" data-lbl-id="lbl-act" data-hid="hAct" onclick="pickCS(this)"><span class="cs-opt-icon">🚶</span>Lightly Active (1–2x/week)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="moderate"  data-lbl="🏃 Moderate"         data-dd="dd-act" data-lbl-id="lbl-act" data-hid="hAct" onclick="pickCS(this)"><span class="cs-opt-icon">🏃</span>Moderate (3–4x/week)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="active"    data-lbl="⚡ Active"            data-dd="dd-act" data-lbl-id="lbl-act" data-hid="hAct" onclick="pickCS(this)"><span class="cs-opt-icon">⚡</span>Active (daily exercise)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="athlete"   data-lbl="🏋️ Athlete"          data-dd="dd-act" data-lbl-id="lbl-act" data-hid="hAct" onclick="pickCS(this)"><span class="cs-opt-icon">🏋️</span>Athlete / Intense Training<span class="cs-opt-check">✓</span></div>
+            </div>
+          </div>
+          <input type="hidden" id="hAct" value="">
+        </div>
+
+        <div class="field">
+          <div class="field-label">Age Group</div>
+          <div class="cs" id="dd-age">
+            <div class="cs-trigger" onclick="toggleCS('dd-age')">
+              <div class="cs-val"><span class="cs-placeholder" id="lbl-age">Select age…</span></div>
+              <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="cs-menu">
+              <div class="cs-opt" data-v="child"  data-lbl="🧒 10–14"  data-dd="dd-age" data-lbl-id="lbl-age" data-hid="hAge" onclick="pickCS(this)"><span class="cs-opt-icon">🧒</span>10–14 (Pre-teen)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="teen"   data-lbl="🎓 15–20"  data-dd="dd-age" data-lbl-id="lbl-age" data-hid="hAge" onclick="pickCS(this)"><span class="cs-opt-icon">🎓</span>15–20 (Student / Teen)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="young"  data-lbl="✨ 21–30"  data-dd="dd-age" data-lbl-id="lbl-age" data-hid="hAge" onclick="pickCS(this)"><span class="cs-opt-icon">✨</span>21–30 (Young Adult)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="adult"  data-lbl="👔 31–45"  data-dd="dd-age" data-lbl-id="lbl-age" data-hid="hAge" onclick="pickCS(this)"><span class="cs-opt-icon">👔</span>31–45 (Adult)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt" data-v="senior" data-lbl="🌿 46+"    data-dd="dd-age" data-lbl-id="lbl-age" data-hid="hAge" onclick="pickCS(this)"><span class="cs-opt-icon">🌿</span>46+ (Senior)<span class="cs-opt-check">✓</span></div>
+            </div>
+          </div>
+          <input type="hidden" id="hAge" value="">
+        </div>
+
+      </div>
+      <div class="cal-preview" id="calPrev"></div>
+      <div class="special-notice" id="specNotice"></div>
+    </div>
+
+    <!-- Card 2: Meals -->
+    <div class="form-card">
+      <div class="card-label">Meal Preferences</div>
+      <div class="field-grid">
+
+        <div class="field">
+          <div class="field-label">Meals per Day</div>
+          <div class="cs" id="dd-meals">
+            <div class="cs-trigger" onclick="toggleCS('dd-meals')">
+              <div class="cs-val"><span id="lbl-meals">🍽️ 3 Meals (Breakfast, Lunch, Dinner)</span></div>
+              <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="cs-menu">
+              <div class="cs-opt sel" data-v="3" data-lbl="🍽️ 3 Meals (Breakfast, Lunch, Dinner)" data-dd="dd-meals" data-lbl-id="lbl-meals" data-hid="hMeals" onclick="pickCS(this)"><span class="cs-opt-icon">🍽️</span>3 Meals (Breakfast, Lunch, Dinner)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt"     data-v="2" data-lbl="🥗 2 Meals (Lunch & Dinner only)"      data-dd="dd-meals" data-lbl-id="lbl-meals" data-hid="hMeals" onclick="pickCS(this)"><span class="cs-opt-icon">🥗</span>2 Meals (Lunch & Dinner only)<span class="cs-opt-check">✓</span></div>
+            </div>
+          </div>
+          <input type="hidden" id="hMeals" value="3">
+        </div>
+
+        <div class="field">
+          <div class="field-label">Cooking Time</div>
+          <div class="cs" id="dd-cook">
+            <div class="cs-trigger" onclick="toggleCS('dd-cook')">
+              <div class="cs-val"><span id="lbl-cook">⏱️ Any</span></div>
+              <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="cs-menu">
+              <div class="cs-opt sel" data-v="any"    data-lbl="⏱️ Any"                   data-dd="dd-cook" data-lbl-id="lbl-cook" data-hid="hCook" onclick="pickCS(this)"><span class="cs-opt-icon">⏱️</span>Any<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt"     data-v="quick"  data-lbl="⚡ Quick (under 20 mins)"  data-dd="dd-cook" data-lbl-id="lbl-cook" data-hid="hCook" onclick="pickCS(this)"><span class="cs-opt-icon">⚡</span>Quick (under 20 mins)<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt"     data-v="normal" data-lbl="🍳 Normal (30–45 mins)"    data-dd="dd-cook" data-lbl-id="lbl-cook" data-hid="hCook" onclick="pickCS(this)"><span class="cs-opt-icon">🍳</span>Normal (30–45 mins)<span class="cs-opt-check">✓</span></div>
+            </div>
+          </div>
+          <input type="hidden" id="hCook" value="any">
+        </div>
+
+        <div class="field">
+          <div class="field-label">Budget</div>
+          <div class="cs" id="dd-budget">
+            <div class="cs-trigger" onclick="toggleCS('dd-budget')">
+              <div class="cs-val"><span id="lbl-budget">💰 Any Budget</span></div>
+              <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="cs-menu">
+              <div class="cs-opt sel" data-v="any"    data-lbl="💰 Any Budget"         data-dd="dd-budget" data-lbl-id="lbl-budget" data-hid="hBudget" onclick="pickCS(this)"><span class="cs-opt-icon">💰</span>Any Budget<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt"     data-v="low"    data-lbl="🪙 Student Budget"     data-dd="dd-budget" data-lbl-id="lbl-budget" data-hid="hBudget" onclick="pickCS(this)"><span class="cs-opt-icon">🪙</span>Student Budget<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt"     data-v="medium" data-lbl="💵 Medium"             data-dd="dd-budget" data-lbl-id="lbl-budget" data-hid="hBudget" onclick="pickCS(this)"><span class="cs-opt-icon">💵</span>Medium<span class="cs-opt-check">✓</span></div>
+              <div class="cs-opt"     data-v="high"   data-lbl="💎 Premium"            data-dd="dd-budget" data-lbl-id="lbl-budget" data-hid="hBudget" onclick="pickCS(this)"><span class="cs-opt-icon">💎</span>Premium<span class="cs-opt-check">✓</span></div>
+            </div>
+          </div>
+          <input type="hidden" id="hBudget" value="any">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Card 3: Allergies -->
+    <div class="form-card">
+      <div class="card-label">Allergies & Intolerances</div>
+      <div class="chip-group">
+        <label class="chip"><input type="checkbox" value="nuts"> 🥜 Nuts</label>
+        <label class="chip"><input type="checkbox" value="dairy"> 🥛 Dairy</label>
+        <label class="chip"><input type="checkbox" value="gluten"> 🌾 Gluten</label>
+        <label class="chip"><input type="checkbox" value="seafood"> 🐟 Seafood</label>
+        <label class="chip"><input type="checkbox" value="eggs"> 🥚 Eggs</label>
+        <label class="chip"><input type="checkbox" value="soy"> 🫘 Soy</label>
+        <label class="chip"><input type="checkbox" value="none"> ✅ None</label>
+      </div>
+      <div class="field-label" style="margin-bottom:.35rem;">Other allergy or intolerance?</div>
+      <input type="text" class="other-input" id="otherAllergy" placeholder="e.g. shellfish, mustard, sesame — separate with commas">
+      <p class="field-hint">We'll detect and flag any allergen found in your meals with a safe ingredient swap.</p>
+    </div>
+
+    <div class="gen-wrap">
+      <button class="gen-btn" onclick="generate()">Generate My Plan</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ RESULTS ══════════════════════════════════ -->
+<div class="mp-results" id="resultsSection">
+
+  <div class="res-hero">
+    <h2 id="resTitle">Your Personalised Plan</h2>
+    <p id="resSubtitle">Scientifically calculated for your body & goals</p>
+    <div class="res-pills" id="resPills"></div>
+  </div>
+
+  <div class="stats-bar" id="statsBar"></div>
+
+  <div class="special-banner" id="specBanner"></div>
+
+  <div class="res-body">
+    <div class="grid-title"><h3>7-Day Meal Schedule</h3></div>
+    <div class="plan-grid" id="planGrid"></div>
+    <div class="res-actions">
+      <button class="btn-ghost" onclick="goBack()">← Adjust Preferences</button>
+      <button class="btn-download" onclick="downloadPlan()">⬇ Download My Plan</button>
+      <a href="{% url 'calorie_calculator' %}" class="btn-fill">Calorie Calculator →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Django data -->
+<script>
+const ALL_MEALS = [
+  {% for meal in all_meals %}
+  {day:"{{ meal.day }}",plan_type:"{{ meal.plan_type }}",breakfast:"{{ meal.breakfast }}",lunch:"{{ meal.lunch }}",dinner:"{{ meal.dinner }}",calories:{{ meal.calories }}},
+  {% endfor %}
+];
+
+/* ── Custom select ── */
+function toggleCS(id) {
+  const el = document.getElementById(id);
+  const open = el.classList.contains('open');
+  document.querySelectorAll('.cs.open').forEach(e => e.classList.remove('open'));
+  if (!open) el.classList.add('open');
+}
+function pickCS(opt) {
+  const v   = opt.dataset.v;
+  const lbl = opt.dataset.lbl;
+  const dd  = opt.dataset.dd;
+  const lblId = opt.dataset.lblId;
+  const hid = opt.dataset.hid;
+
+  const lblEl = document.getElementById(lblId);
+  lblEl.textContent = lbl;
+  lblEl.classList.remove('cs-placeholder');
+
+  document.querySelectorAll(`#${dd} .cs-opt`).forEach(o => o.classList.remove('sel'));
+  opt.classList.add('sel');
+  document.getElementById(hid).value = v;
+  document.getElementById(dd).classList.remove('open');
+
+  if (hid === 'hGoal') onGoalChange();
+  else refreshPreview();
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.cs')) document.querySelectorAll('.cs.open').forEach(e => e.classList.remove('open'));
+});
+
+/* ── Allergy chips ── */
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const cb = chip.querySelector('input');
+    cb.checked = !cb.checked;
+    chip.classList.toggle('on', cb.checked);
+    if (cb.value === 'none' && cb.checked) {
+      document.querySelectorAll('.chip input').forEach(o => { if (o.value !== 'none') { o.checked = false; o.parentElement.classList.remove('on'); } });
+    } else if (cb.value !== 'none' && cb.checked) {
+      const n = document.querySelector('.chip input[value="none"]');
+      n.checked = false; n.parentElement.classList.remove('on');
+    }
+  });
+});
+
+/* ── Science ── */
+const SCI = {
+  bmr:  { child:1350, teen:1650, young:1700, adult:1620, senior:1500 },
+  act:  { sedentary:1.2, light:1.375, moderate:1.55, active:1.725, athlete:1.9 },
+  adj:  { 'weight-loss':-500,'high-protein':300,'balanced':0,'vegetarian':0,'vegan':0,'mediterranean':0,'heart-healthy':-200,'diabetic':-300,'pregnancy':340,'menstruation':150 },
+  mac:  { 'weight-loss':{p:.35,c:.40,f:.25},'high-protein':{p:.40,c:.35,f:.25},'balanced':{p:.25,c:.50,f:.25},'vegetarian':{p:.20,c:.55,f:.25},'vegan':{p:.18,c:.58,f:.24},'mediterranean':{p:.20,c:.45,f:.35},'heart-healthy':{p:.22,c:.48,f:.30},'diabetic':{p:.30,c:.35,f:.35},'pregnancy':{p:.25,c:.50,f:.25},'menstruation':{p:.28,c:.47,f:.25} },
+  split:{ breakfast:.25, lunch:.35, dinner:.30 },
+  notes:{ pregnancy:{f:'🤰 +340 kcal (WHO 2nd trimester guideline). Folate, iron & calcium focus. Always follow your OB-GYN.',r:'🤰 <strong>Pregnancy Plan</strong> — +340 kcal above your TDEE per WHO guidelines. Prioritise folate (leafy greens), iron (lentils, lean meat), calcium (dairy/fortified) and omega-3. <strong>Always consult your doctor.</strong>'}, menstruation:{f:'🌸 +150 kcal during the luteal phase. Iron-rich, anti-inflammatory foods to ease fatigue and cramps.',r:'🌸 <strong>Menstrual Health Plan</strong> — +150 kcal during the luteal phase. Iron replenishes blood loss · Magnesium eases cramps · Omega-3 reduces inflammation.'}, diabetic:{f:'💉 Low glycaemic approach — controlled carbs (35%) with higher protein & healthy fats to stabilise blood glucose. Consult your doctor.',r:'💉 <strong>Diabetic-Friendly Plan</strong> — Low glycaemic meals. Controlled carbs (35%). Higher protein & healthy fats for stable blood glucose. <strong>Monitor levels & consult your doctor.</strong>'}, 'heart-healthy':{f:'🫀 Based on AHA guidelines — limits saturated fat, boosts omega-3, fibre and potassium.',r:'🫀 <strong>Heart-Healthy Plan</strong> — AHA-aligned. Omega-3 rich foods (salmon, walnuts), high fibre (oats, legumes), potassium (banana, sweet potato). Limits sodium & saturated fat.'}, vegan:{f:'🌱 Designed to meet all macro needs from plant sources. A Vitamin B12 supplement is strongly recommended.',r:'🌱 <strong>Vegan Plan</strong> — Supplement B12. Ensure iron (lentils, spinach), calcium (fortified plant milk), zinc (pumpkin seeds) and omega-3 (flaxseed, chia) from food sources.'} }
+};
+function calc(age,act,goal) {
+  const bmr = SCI.bmr[age]||1600;
+  const tdee = Math.round(bmr*(SCI.act[act]||1.2));
+  const target = Math.max(1200, tdee+(SCI.adj[goal]||0));
+  return {bmr,tdee,target};
+}
+function macros(goal,target) {
+  const m = SCI.mac[goal]||SCI.mac['balanced'];
+  return { p:Math.round(target*m.p/4), c:Math.round(target*m.c/4), f:Math.round(target*m.f/9) };
+}
+
+function onGoalChange() {
+  refreshPreview();
+  const goal = document.getElementById('hGoal').value;
+  const n = document.getElementById('specNotice');
+  const info = SCI.notes[goal];
+  if (info) { n.style.display='block'; n.textContent='📋 '+info.f; }
+  else n.style.display='none';
+}
+function refreshPreview() {
+  const age=document.getElementById('hAge').value;
+  const act=document.getElementById('hAct').value;
+  const goal=document.getElementById('hGoal').value;
+  const box=document.getElementById('calPrev');
+  if (!age||!act||!goal){box.style.display='none';return;}
+  const {bmr,tdee,target}=calc(age,act,goal);
+  const {p,c,f}=macros(goal,target);
+  const adj=SCI.adj[goal]||0;
+  const adjTxt=adj<0?`${adj} kcal deficit`:adj>0?`+${adj} kcal`:'maintenance';
+  box.style.display='block';
+  box.innerHTML=`🔬 <strong>Estimated daily target: ${target} kcal</strong> (${adjTxt}) &nbsp;·&nbsp; BMR ${bmr} → TDEE ${tdee} → Target <strong>${target}</strong><br>Protein <strong>${p}g</strong> &nbsp;·&nbsp; Carbs <strong>${c}g</strong> &nbsp;·&nbsp; Fats <strong>${f}g</strong>`;
+}
+
+/* ── Allergy engine ── */
+const ALLERGY = {
+  nuts:    {i:['almond','walnut','cashew','peanut','nut','pistachio','pecan'],s:{almond:'pumpkin seeds',walnut:'sunflower seeds',cashew:'toasted chickpeas',peanut:'sunflower seed butter',nut:'mixed seeds',pistachio:'pumpkin seeds',pecan:'sunflower seeds'}},
+  dairy:   {i:['milk','cheese','yogurt','butter','cream','paneer','ghee','feta','mozzarella'],s:{milk:'oat milk',cheese:'nutritional yeast',yogurt:'coconut yogurt',butter:'olive oil',cream:'coconut cream',paneer:'firm tofu',ghee:'coconut oil',feta:'tofu crumble + lemon',mozzarella:'vegan mozzarella'}},
+  gluten:  {i:['bread','wheat','pasta','toast','wrap','roti','naan','pita','couscous'],s:{bread:'gluten-free bread',wheat:'rice flour',pasta:'rice noodles',toast:'GF toast',wrap:'lettuce wrap',roti:'corn tortilla',naan:'gluten-free naan',pita:'rice crackers',couscous:'quinoa'}},
+  seafood: {i:['fish','salmon','tuna','shrimp','prawn','seafood','sardine','cod','tilapia'],s:{fish:'grilled chicken',salmon:'grilled tofu',tuna:'chickpeas',shrimp:'diced chicken',prawn:'diced tofu',seafood:'lean chicken',sardine:'boiled eggs',cod:'grilled chicken',tilapia:'grilled tofu'}},
+  eggs:    {i:['egg','omelette','scrambled','poached'],s:{egg:'tofu scramble',omelette:'veggie stir-fry',scrambled:'tofu scramble',poached:'avocado slices'}},
+  soy:     {i:['tofu','soy','edamame','miso','tempeh'],s:{tofu:'paneer or chicken',soy:'coconut aminos',edamame:'green peas',miso:'vegetable broth',tempeh:'chickpeas'}},
+};
+function allergyHTML(text, allergies, others) {
+  let h='';
+  allergies.forEach(al=>{
+    const d=ALLERGY[al]; if(!d) return;
+    d.i.forEach(ing=>{
+      if(text.toLowerCase().includes(ing)){
+        const sw=d.s[ing]||'a suitable alternative';
+        h+=`<div class="a-swap"><div class="a-swap-head">⚠ Contains ${al} allergen</div><div class="a-swap-body"><span class="a-strike">${ing}</span><span class="a-arrow">→</span><span class="a-alt">${sw}</span></div><div class="a-note">Maintains similar nutritional value</div></div>`;
+      }
+    });
+  });
+  others.forEach(o=>{
+    if(o&&text.toLowerCase().includes(o.toLowerCase()))
+      h+=`<div class="a-other">⛔ May contain <strong>${o}</strong> — please consult a nutritionist for a safe swap.</div>`;
+  });
+  return h;
+}
+
+/* ── Labels ── */
+const G_LBL = {'weight-loss':'Weight Loss','high-protein':'High Protein','balanced':'Balanced','vegetarian':'Vegetarian','vegan':'Vegan','mediterranean':'Mediterranean','heart-healthy':'Heart Healthy','diabetic':'Diabetic Friendly','pregnancy':'Pregnancy','menstruation':'Menstrual Health'};
+const A_LBL = {sedentary:'Sedentary',light:'Lightly Active',moderate:'Moderate',active:'Active',athlete:'Athlete'};
+const AGE_LBL = {child:'10–14',teen:'15–20',young:'21–30',adult:'31–45',senior:'46+'};
+const MAP = {'vegan':'vegetarian','heart-healthy':'mediterranean','diabetic':'weight-loss','pregnancy':'balanced','menstruation':'balanced'};
+
+/* ── Generate ── */
+function generate() {
+  const goal=document.getElementById('hGoal').value;
+  const act=document.getElementById('hAct').value;
+  const age=document.getElementById('hAge').value;
+  const meals=document.getElementById('hMeals').value;
+  const otherRaw=document.getElementById('otherAllergy').value;
+
+  if(!goal){alert('Please select your goal.');return;}
+  if(!act){alert('Please select your activity level.');return;}
+  if(!age){alert('Please select your age group.');return;}
+
+  const allergies=Array.from(document.querySelectorAll('.chip input:checked')).map(c=>c.value).filter(v=>v!=='none');
+  const others=otherRaw.split(',').map(s=>s.trim()).filter(Boolean);
+
+  const {bmr,tdee,target}=calc(age,act,goal);
+  const {p,c,f}=macros(goal,target);
+  const bfK=Math.round(target*SCI.split.breakfast);
+  const luK=Math.round(target*SCI.split.lunch);
+  const diK=Math.round(target*SCI.split.dinner);
+  const shown=meals==='3'?Math.round(target*.9):Math.round(target*.65);
+
+  // Steps
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.add('active');
+
+  // Pills
+  const allAl=[...allergies,...others];
+  document.getElementById('resPills').innerHTML=[
+    `🎯 <strong>${G_LBL[goal]||goal}</strong>`,
+    `⚡ <strong>${A_LBL[act]}</strong>`,
+    `👤 <strong>${AGE_LBL[age]}</strong>`,
+    `🍽️ <strong>${meals} Meals/day</strong>`,
+    allAl.length?`⚠️ Avoiding: <strong>${allAl.join(', ')}</strong>`:`✅ <strong>No allergies</strong>`
+  ].map(x=>`<div class="res-pill">${x}</div>`).join('');
+
+  document.getElementById('resTitle').textContent=`Your ${G_LBL[goal]||goal} 7-Day Plan`;
+  document.getElementById('resSubtitle').textContent=`Scientifically calculated · ${A_LBL[act]} · Age ${AGE_LBL[age]}`;
+
+  // Stats
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat"><span class="stat-val">${target}</span><span class="stat-lbl">Daily Target (kcal)</span></div>
+    <div class="stat"><span class="stat-val">${p}g</span><span class="stat-lbl">Protein</span></div>
+    <div class="stat"><span class="stat-val">${c}g</span><span class="stat-lbl">Carbohydrates</span></div>
+    <div class="stat"><span class="stat-val">${f}g</span><span class="stat-lbl">Fats</span></div>
+    <div class="stat"><span class="stat-val">${tdee}</span><span class="stat-lbl">Your TDEE</span></div>`;
+
+  // Special banner
+  const sb=document.getElementById('specBanner');
+  const info=SCI.notes[goal];
+  if(info){sb.style.display='block';sb.innerHTML=info.r;}else sb.style.display='none';
+
+  // Meals
+  const dbPlan=MAP[goal]||goal;
+  const rows=ALL_MEALS.filter(m=>m.plan_type===dbPlan);
+  const grid=document.getElementById('planGrid');
+  grid.innerHTML='';
+
+  if(!rows.length){
+    grid.innerHTML=`<div class="no-res"><div style="font-size:2.5rem">🥗</div><h3>No meals found</h3><p>Add "${G_LBL[goal]||goal}" meals in the admin panel.</p></div>`;
+  } else {
+    const DN=['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7'];
+    rows.forEach((row,i)=>{
+      let body='';
+      if(meals==='3'){
+        const aH=allergyHTML(row.breakfast,allergies,others);
+        body+=`<div class="meal-row">
+          <div class="meal-meta"><div class="meal-icon">🌅</div><div class="meal-type">Breakfast</div><div class="meal-kcal">~${bfK} kcal</div></div>
+          <div class="meal-name">${row.breakfast}</div>${aH}</div>`;
+      }
+      const laH=allergyHTML(row.lunch,allergies,others);
+      const daH=allergyHTML(row.dinner,allergies,others);
+      body+=`<div class="meal-row">
+        <div class="meal-meta"><div class="meal-icon">☀️</div><div class="meal-type">Lunch</div><div class="meal-kcal">~${luK} kcal</div></div>
+        <div class="meal-name">${row.lunch}</div>${laH}</div>
+      <div class="meal-row">
+        <div class="meal-meta"><div class="meal-icon">🌙</div><div class="meal-type">Dinner</div><div class="meal-kcal">~${diK} kcal</div></div>
+        <div class="meal-name">${row.dinner}</div>${daH}</div>`;
+
+      grid.innerHTML+=`<div class="day-card" style="animation-delay:${i*.06}s">
+        <div class="dc-head"><span class="dc-day">${row.day}</span><span class="dc-num">${DN[i]||''}</span></div>
+        <div class="dc-body">${body}</div>
+        <div class="dc-foot"><span class="dc-kcal">🔥 ${shown} kcal</span><span class="dc-macros">P ${p}g · C ${c}g · F ${f}g</span></div>
+      </div>`;
+    });
+  }
+
+  document.getElementById('formSection').style.display='none';
+  document.getElementById('resultsSection').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goBack(){
+  document.getElementById('s1').classList.add('active');
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('formSection').style.display='block';
+  document.getElementById('resultsSection').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function downloadPlan() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  const title    = document.getElementById('resTitle').textContent;
+  const subtitle = document.getElementById('resSubtitle').textContent;
+  const pills    = Array.from(document.querySelectorAll('.res-pill')).map(p => p.innerText).join('  |  ');
+  const stats    = Array.from(document.querySelectorAll('.stat')).map(s => {
+    const v = s.querySelector('.stat-val').textContent;
+    const l = s.querySelector('.stat-lbl').textContent;
+    return `${l}: ${v}`;
+  }).join('   ·   ');
+
+  const pageW = 210, margin = 15, contentW = pageW - margin * 2;
+  let y = 0;
+
+  // Header background
+  doc.setFillColor(28, 43, 34);
+  doc.rect(0, 0, pageW, 45, 'F');
+
+  // Logo text
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(255, 255, 255);
+  doc.text('NourishMe', margin, 18);
+
+  // Title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.setTextColor(183, 228, 199);
+  doc.text(title, margin, 30);
+
+  // Subtitle
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(200, 210, 200);
+  doc.text(subtitle, margin, 38);
+
+  y = 55;
+
+  // Profile pills box
+  doc.setFillColor(240, 236, 227);
+  doc.roundedRect(margin, y, contentW, 14, 3, 3, 'F');
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(45, 74, 56);
+  doc.text(pills, margin + 4, y + 9, { maxWidth: contentW - 8 });
+  y += 22;
+
+  // Stats row
+  doc.setFillColor(82, 183, 136);
+  doc.rect(margin, y, contentW, 0.5, 'F');
+  y += 5;
+
+  const statItems = Array.from(document.querySelectorAll('.stat'));
+  const statW = contentW / statItems.length;
+  statItems.forEach((s, i) => {
+    const val = s.querySelector('.stat-val').textContent;
+    const lbl = s.querySelector('.stat-lbl').textContent;
+    const x = margin + i * statW + statW / 2;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(28, 43, 34);
+    doc.text(val, x, y + 7, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(138, 144, 128);
+    doc.text(lbl, x, y + 12, { align: 'center' });
+  });
+  y += 20;
+
+  doc.setFillColor(82, 183, 136);
+  doc.rect(margin, y, contentW, 0.5, 'F');
+  y += 8;
+
+  // Section heading
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(28, 43, 34);
+  doc.text('7-Day Meal Schedule', margin, y);
+  y += 8;
+
+  // Day cards
+  const dayCards = Array.from(document.querySelectorAll('.day-card'));
+  dayCards.forEach((card, idx) => {
+    const dayName = card.querySelector('.dc-day')?.textContent || '';
+    const dayNum  = card.querySelector('.dc-num')?.textContent  || '';
+    const kcalTxt = card.querySelector('.dc-kcal')?.textContent || '';
+    const macrTxt = card.querySelector('.dc-macros')?.textContent || '';
+    const mealRows= Array.from(card.querySelectorAll('.meal-row'));
+
+    const cardH = 10 + mealRows.length * 12 + 8;
+
+    // Page break check
+    if (y + cardH > 280) {
+      doc.addPage();
+      y = 15;
+    }
+
+    // Card background
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(220, 225, 220);
+    doc.roundedRect(margin, y, contentW, cardH, 3, 3, 'FD');
+
+    // Day header
+    doc.setFillColor(28, 43, 34);
+    doc.roundedRect(margin, y, contentW, 9, 3, 3, 'F');
+    doc.rect(margin, y + 4, contentW, 5, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(255, 255, 255);
+    doc.text(`${dayNum}  —  ${dayName}`, margin + 4, y + 6.5);
+    y += 11;
+
+    // Meals
+    mealRows.forEach(row => {
+      const type  = row.querySelector('.meal-type')?.textContent || '';
+      const name  = row.querySelector('.meal-name')?.textContent || '';
+      const kcal  = row.querySelector('.meal-kcal')?.textContent || '';
+      const icons = { Breakfast:'🌅', Lunch:'☀️', Dinner:'🌙' };
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(45, 74, 56);
+      doc.text(`${type}`, margin + 4, y + 4.5);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.setTextColor(60, 60, 60);
+      const wrapped = doc.splitTextToSize(name, contentW - 40);
+      doc.text(wrapped, margin + 28, y + 4.5);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(138, 144, 128);
+      doc.text(kcal, pageW - margin - 4, y + 4.5, { align: 'right' });
+
+      y += 10;
+
+      // light divider
+      doc.setDrawColor(235, 235, 230);
+      doc.line(margin + 4, y - 1, pageW - margin - 4, y - 1);
+    });
+
+    // Footer kcal + macros
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(82, 183, 136);
+    doc.text(kcalTxt, margin + 4, y + 4);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(138, 144, 128);
+    doc.text(macrTxt, pageW - margin - 4, y + 4, { align: 'right' });
+
+    y += 12;
+  });
+
+  // Footer
+  if (y + 12 > 280) { doc.addPage(); y = 15; }
+  doc.setFillColor(240, 236, 227);
+  doc.rect(0, 285, pageW, 12, 'F');
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 110, 100);
+  const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  doc.text(`Generated by NourishMe · ${dateStr} · Consult a nutritionist before major dietary changes.`, pageW / 2, 291, { align: 'center' });
+
+  doc.save(`NourishMe_${title.replace(/\s+/g,'_')}.pdf`);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+{% endblock %}

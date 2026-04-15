@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}NourishMe{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green-dark: #1a3a2a; --green-mid: #2d6a4f; --green-light: #52b788;
+      --cream: #f8f4ec; --warm-white: #fdfaf4; --accent: #d4a853;
+      --text-dark: #1a1a1a; --text-muted: #6b6b5e;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--warm-white); color:var(--text-dark); overflow-x:hidden; }
+
+    nav {
+      position:fixed; top:0; width:100%; z-index:100;
+      background:rgba(248,244,236,0.92); backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(26,58,42,0.1);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 5%; height:70px;
+    }
+    .logo { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--green-dark); text-decoration:none; }
+    .logo span { color:var(--green-light); }
+    .nav-links { display:flex; gap:2rem; list-style:none; align-items:center; }
+    .nav-links a { text-decoration:none; color:var(--text-muted); font-size:0.9rem; font-weight:500; letter-spacing:0.03em; transition:color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color:var(--green-mid); }
+    .nav-cta { background:var(--green-dark); color:var(--cream)!important; padding:8px 20px; border-radius:50px; transition:background 0.2s!important; }
+    .nav-cta:hover { background:var(--green-mid)!important; color:white!important; }
+    .nav-login { border:2px solid var(--green-dark); color:var(--green-dark)!important; padding:6px 18px; border-radius:50px; transition:all 0.2s!important; }
+    .nav-login:hover { background:var(--green-dark); color:white!important; }
+
+    footer { background:var(--green-dark); color:rgba(255,255,255,0.5); text-align:center; padding:2rem; font-size:0.85rem; }
+    footer a { color:var(--green-light); text-decoration:none; }
+
+    {% block extra_css %}{% endblock %}
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a href="{% url 'index' %}" class="logo">Nourish<span>Me</span></a>
+  <ul class="nav-links">
+    <li><a href="{% url 'index' %}" class="{% if request.path == '/' %}active{% endif %}">Home</a></li>
+    <li><a href="{% url 'meal_planner' %}" class="{% if '/meal-planner/' in request.path %}active{% endif %}">Meal Planner</a></li>
+    <li><a href="{% url 'calorie_calculator' %}" class="{% if '/calories/' in request.path %}active{% endif %}">Calories</a></li>
+    <li><a href="{% url 'diet_tips' %}" class="{% if '/diet-tips/' in request.path %}active{% endif %}">Tips</a></li>
+    <li><a href="{% url 'health_tools' %}" class="{% if '/health-tools/' in request.path %}active{% endif %}">Health Tools</a></li>
+    <li><a href="{% url 'contact' %}" class="{% if '/contact/' in request.path %}active{% endif %}">Contact</a></li>
+    
+    {% if user.is_authenticated %}
+      <li><span style="color:var(--green-mid); font-size:0.9rem;">👋 {{ user.username }}</span></li>
+      <li><a href="{% url 'logout' %}" class="nav-login">Logout</a></li>
+    {% else %}
+      <li><a href="{% url 'login' %}" class="nav-login">Login</a></li>
+      <li><a href="{% url 'signup' %}" class="nav-cta">Sign Up</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer>
+  <p>© 2025 NourishMe Diet Planner &nbsp;|&nbsp;
+    <a href="{% url 'index' %}">Home</a> &nbsp;·&nbsp;
+    <a href="{% url 'meal_planner' %}">Meal Planner</a> &nbsp;·&nbsp;
+    <a href="{% url 'calorie_calculator' %}">Calories</a> &nbsp;·&nbsp;
+    <a href="{% url 'diet_tips' %}">Tips</a> &nbsp;·&nbsp;
+    <a href="{% url 'contact' %}">Contact</a>
+  </p>
+</footer>
+
+</body>
+</html>

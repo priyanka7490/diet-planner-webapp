@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ tip.title }} – NourishMe{% endblock %}
+
+{% block extra_css %}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --ink:    #1a3a2a;
+  --mid:    #2d6a4f;
+  --sage:   #52b788;
+  --sage-lt:#b7e4c7;
+  --cream:  #faf8f3;
+  --muted:  #7a8c80;
+}
+
+/* ── Hero ── */
+.art-hero {
+  background: var(--ink);
+  padding: 110px 8% 70px;
+  position: relative; overflow: hidden;
+}
+.art-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(82,183,136,0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+.art-hero::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 55px;
+  background: var(--cream);
+  clip-path: ellipse(55% 100% at 50% 100%);
+}
+.art-breadcrumb {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .75rem; font-weight: 400;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 1.5rem;
+  position: relative; z-index: 1;
+}
+.art-breadcrumb a {
+  color: var(--sage); text-decoration: none;
+}
+.art-breadcrumb a:hover { text-decoration: underline; }
+.art-breadcrumb span { margin: 0 .5rem; }
+
+.art-tag {
+  display: inline-block;
+  background: rgba(82,183,136,.15);
+  color: var(--sage);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .68rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 50px;
+  margin-bottom: 1.2rem;
+  position: relative; z-index: 1;
+}
+.art-hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 400; color: white;
+  line-height: 1.25; max-width: 720px;
+  position: relative; z-index: 1;
+}
+
+/* ── Article layout ── */
+.art-wrap {
+  background: var(--cream);
+  padding: 3.5rem 8% 5rem;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+/* ── Article body ── */
+.art-body {
+  background: white;
+  border-radius: 20px;
+  padding: 2.8rem 3rem;
+  border: 1px solid rgba(26,58,42,.07);
+  box-shadow: 0 2px 20px rgba(26,58,42,.05);
+}
+
+.art-intro {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; font-weight: 400; font-style: italic;
+  color: var(--mid); line-height: 1.75;
+  border-left: 3px solid var(--sage);
+  padding-left: 1.4rem; margin-bottom: 2rem;
+}
+
+.art-content {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem; font-weight: 300;
+  color: #444; line-height: 1.9;
+}
+.art-content p { margin-bottom: 1.3rem; }
+
+/* Key takeaways box */
+.art-takeaways {
+  background: rgba(82,183,136,.07);
+  border: 1px solid rgba(82,183,136,.2);
+  border-radius: 14px; padding: 1.5rem 1.8rem;
+  margin: 2rem 0;
+}
+.art-takeaways h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem; font-weight: 600;
+  color: var(--ink); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.art-takeaways ul {
+  list-style: none; padding: 0;
+  display: flex; flex-direction: column; gap: .65rem;
+}
+.art-takeaways li {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .88rem; font-weight: 300;
+  color: #444; line-height: 1.6;
+  display: flex; align-items: flex-start; gap: .7rem;
+}
+.art-takeaways li::before {
+  content: '✓';
+  color: var(--sage); font-weight: 700;
+  flex-shrink: 0; margin-top: .05rem;
+}
+
+/* Bottom nav */
+.art-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 2.5rem; padding-top: 2rem;
+  border-top: 1px solid rgba(26,58,42,.08);
+  gap: 1rem; flex-wrap: wrap;
+}
+.art-nav a {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .85rem; font-weight: 500;
+  color: var(--mid); text-decoration: none;
+  display: flex; align-items: center; gap: .4rem;
+  padding: 9px 18px; border-radius: 10px;
+  border: 1.5px solid rgba(26,58,42,.12);
+  transition: all .2s;
+}
+.art-nav a:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+/* ── Sidebar ── */
+.art-sidebar { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.sb-card {
+  background: white; border-radius: 16px; padding: 1.5rem;
+  border: 1px solid rgba(26,58,42,.07);
+  box-shadow: 0 2px 14px rgba(26,58,42,.04);
+}
+.sb-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem; font-weight: 400; color: var(--ink);
+  margin-bottom: 1rem; padding-bottom: .75rem;
+  border-bottom: 1px solid rgba(26,58,42,.07);
+}
+
+/* More tips list */
+.more-tips { display: flex; flex-direction: column; gap: .6rem; }
+.more-tip-link {
+  display: flex; align-items: flex-start; gap: .75rem;
+  text-decoration: none; padding: .7rem .8rem;
+  border-radius: 10px; transition: background .15s;
+}
+.more-tip-link:hover { background: var(--cream); }
+.mt-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ink); color: white; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Sans', sans-serif; font-size: .7rem; font-weight: 500;
+}
+.mt-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .83rem; font-weight: 400; color: var(--ink); line-height: 1.45;
+}
+
+/* CTA sidebar card */
+.sb-cta {
+  background: var(--ink); border-radius: 16px; padding: 1.6rem; text-align: center;
+}
+.sb-cta h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; font-weight: 400; color: white; margin-bottom: .5rem;
+}
+.sb-cta p {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .8rem; font-weight: 300;
+  color: rgba(255,255,255,.5); line-height: 1.7; margin-bottom: 1.1rem;
+}
+.sb-cta-btn {
+  display: block; background: var(--sage); color: white; text-decoration: none;
+  padding: 10px 18px; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 500;
+  transition: background .2s; margin-bottom: .5rem;
+}
+.sb-cta-btn:hover { background: #3da06a; }
+.sb-cta-btn.ghost {
+  background: transparent; border: 1.5px solid rgba(255,255,255,.18);
+  color: rgba(255,255,255,.65);
+}
+.sb-cta-btn.ghost:hover { border-color: white; color: white; }
+
+@media(max-width:900px) {
+  .art-wrap { grid-template-columns: 1fr; }
+  .art-body { padding: 1.8rem; }
+}
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="art-hero">
+  <div class="art-breadcrumb">
+    <a href="{% url 'index' %}">Home</a>
+    <span>›</span>
+    <a href="{% url 'diet_tips' %}">Diet Tips</a>
+    <span>›</span>
+    {{ tip.title|truncatewords:6 }}
+  </div>
+  <div class="art-tag">📚 Nutrition Article</div>
+  <h1>{{ tip.title }}</h1>
+</div>
+
+<!-- Article + Sidebar -->
+<div class="art-wrap">
+
+  <!-- Article -->
+  <div class="art-body">
+    <p class="art-intro">{{ tip.description|truncatewords:30 }}</p>
+
+    <div class="art-content">
+      <p>{{ tip.description }}</p>
+
+      <p>Nutrition science consistently shows that small, sustainable changes make the biggest long-term difference. Rather than overhauling your entire diet overnight, focus on integrating this tip gradually into your daily routine for lasting results.</p>
+
+      <p>Whether you're just starting your wellness journey or refining an already healthy lifestyle, understanding the <em>why</em> behind each nutritional choice helps you stay consistent and motivated over time.</p>
+    </div>
+
+    <!-- Key takeaways -->
+    <div class="art-takeaways">
+      <h3>💡 Key Takeaways</h3>
+      <ul>
+        <li>Apply this tip consistently for at least 2–3 weeks to notice real results.</li>
+        <li>Pair it with adequate hydration — at least 8 glasses of water daily.</li>
+        <li>Combine with a balanced meal plan for maximum nutritional benefit.</li>
+        <li>Track your progress and adjust portions based on your energy levels.</li>
+      </ul>
+    </div>
+
+    <div class="art-content">
+      <p>Remember: every body is different. What works best for one person may need slight adjustments for another. Listen to your body, stay consistent, and consult a registered dietitian if you have specific health conditions.</p>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="art-nav">
+      <a href="{% url 'diet_tips' %}">← All Tips</a>
+      <a href="{% url 'meal_planner' %}">Build My Meal Plan →</a>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="art-sidebar">
+
+    <!-- More tips -->
+    <div class="sb-card">
+      <div class="sb-heading">📖 More Tips</div>
+      <div class="more-tips">
+        {% for other in other_tips %}
+        <a href="{% url 'tip_detail' other.id %}" class="more-tip-link">
+          <div class="mt-num">{{ forloop.counter }}</div>
+          <div class="mt-title">{{ other.title }}</div>
+        </a>
+        {% empty %}
+        <p style="font-family:'DM Sans',sans-serif; font-size:.85rem; color:var(--muted);">No other tips yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="sb-cta">
+      <h3>Put it into practice</h3>
+      <p>Get a personalised 7-day meal plan that applies these tips to your daily meals.</p>
+      <a href="{% url 'meal_planner' %}" class="sb-cta-btn">🗓️ Build Meal Plan</a>
+      <a href="{% url 'calorie_calculator' %}" class="sb-cta-btn ghost">🔥 Calculate Calories</a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
